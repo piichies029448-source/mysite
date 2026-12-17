@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="前方／後方領域からの高次脳機能障害の段階的解釈とエビデンスベース訓練立案支援アプリ（完全オフライン対応）">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="高次脳ナビ">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <title>高次脳機能 臨床ナビゲーター｜評価・解釈・訓練立案支援</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --indigo: #4f46e5;
+      --indigo-dark: #312e81;
+      --indigo-soft: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --teal: #0d9488;
+      --teal-dark: #134e4a;
+      --teal-soft: #f0fdfa;
+      --teal-border: #99f6e4;
+      --amber: #d97706;
+      --amber-dark: #92400e;
+      --amber-soft: #fffbeb;
+      --amber-border: #fcd34d;
+      --rose-dark: #9f1239;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --emerald-dark: #065f46;
+      --emerald-soft: #d1fae5;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.16);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    /* Icons */
+    .ico { width: 16px; height: 16px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+    .ico-sm { width: 14px; height: 14px; }
+    .ico-lg { width: 20px; height: 20px; }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--indigo), var(--teal));
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; box-shadow: var(--shadow-sm);
+    }
+    .brand-title { font-size: 15px; font-weight: 700; margin: 0; line-height: 1.25; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); margin: 0; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tab-group {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: 0; background: transparent; color: var(--text-sub);
+      padding: 6px 12px; font-size: 12px; font-weight: 600;
+      border-radius: 7px; transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm);
+    }
+
+    .btn-dark {
+      border: 0; background: #0f172a; color: #fff;
+      padding: 7px 12px; border-radius: 10px;
+      font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background 0.15s ease;
+    }
+    .btn-dark:hover { background: #1e293b; }
+
+    .btn-install {
+      border: 1px solid var(--indigo-border); background: var(--indigo-soft); color: var(--indigo-dark);
+      padding: 7px 10px; border-radius: 10px;
+      font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .btn-install:hover { background: #e0e7ff; }
+
+    .badge-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 20px; height: 20px; padding: 0 6px;
+      border-radius: 999px; background: var(--teal); color: #fff;
+      font-size: 11px; font-weight: 700;
+    }
+
+    /* Main Layout */
+    .main-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .stack { display: flex; flex-direction: column; gap: 20px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Step bar & Breadcrumb */
+    .step-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--text-sub); }
+    .crumb-pill { padding: 2px 8px; border-radius: 6px; font-weight: 700; }
+    .crumb-indigo { background: var(--indigo-soft); color: var(--indigo-dark); }
+    .crumb-teal { background: var(--teal-soft); color: var(--teal-dark); }
+    .crumb-amber { background: #fef3c7; color: var(--amber-dark); }
+
+    .quick-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-pill-teal {
+      border: 1px solid var(--teal-border); background: var(--teal-soft); color: var(--teal-dark);
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-pill-teal:hover { background: #ccfbf1; }
+    .btn-pill-soft {
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-sub);
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-pill-soft:hover { background: #e2e8f0; color: var(--text); }
+
+    .step-bar {
+      display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 2px;
+    }
+    .step-item { display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; }
+    .step-num {
+      width: 20px; height: 20px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; background: var(--surface-soft); color: var(--text-muted);
+    }
+    .step-num.active { background: #0f172a; color: #fff; box-shadow: 0 0 0 3px #cbd5e1; }
+    .step-num.done { background: var(--teal); color: #fff; }
+    .step-label { color: var(--text-muted); }
+    .step-label.active { color: var(--text); font-weight: 700; }
+    .step-label.done { color: var(--teal-dark); font-weight: 600; }
+    .step-line { height: 2px; flex: 1; min-width: 14px; background: var(--border); }
+    .step-line.done { background: var(--teal); }
+
+    /* Step 1: Brain & Region Selector */
+    .region-layout {
+      display: flex; flex-direction: column; align-items: center; gap: 22px;
+    }
+    @media (min-width: 900px) {
+      .region-layout { flex-direction: row; align-items: center; }
+    }
+    .brain-box {
+      width: 100%; max-width: 256px; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .brain-caption {
+      font-size: 11px; font-weight: 700; color: var(--text-muted);
+      letter-spacing: 0.04em; margin-bottom: 6px;
+    }
+    .brain-svg { width: 100%; max-width: 248px; height: auto; user-select: none; }
+    .brain-region { cursor: pointer; transition: filter 0.2s ease; }
+    .brain-region:hover { filter: brightness(1.05); }
+
+    .region-content { flex: 1; width: 100%; }
+    .sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .sec-title-wrap { display: flex; align-items: center; gap: 8px; }
+    .sec-num {
+      width: 24px; height: 24px; border-radius: 999px;
+      background: #0f172a; color: #fff; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .sec-num.indigo { background: var(--indigo); }
+    .sec-num.teal { background: var(--teal); }
+    .sec-num.amber { background: var(--amber); }
+    .sec-title { font-size: 17px; font-weight: 700; margin: 0; }
+    .sec-desc { font-size: 13px; color: var(--text-sub); margin: 0 0 16px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 640px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+
+    .grid-cats { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .grid-cats { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) {
+      .grid-cats.cols-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-cats.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .grid-subs { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .grid-subs { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .grid-subs { grid-template-columns: repeat(3, 1fr); } }
+
+    .region-card {
+      text-align: left; padding: 18px; border-radius: var(--radius-lg);
+      border: 2px solid var(--border); background: var(--surface);
+      transition: all 0.2s ease; box-shadow: var(--shadow-sm);
+    }
+    .region-card.indigo-idle { border-color: var(--indigo-border); background: rgba(238,242,255,0.55); }
+    .region-card.indigo-idle:hover { border-color: var(--indigo); background: var(--indigo-soft); }
+    .region-card.indigo-active { border-color: var(--indigo); background: var(--indigo-soft); box-shadow: 0 0 0 4px rgba(79,70,229,0.14); }
+    .region-card.teal-idle { border-color: var(--teal-border); background: rgba(240,253,250,0.65); }
+    .region-card.teal-idle:hover { border-color: var(--teal); background: var(--teal-soft); }
+    .region-card.teal-active { border-color: var(--teal); background: var(--teal-soft); box-shadow: 0 0 0 4px rgba(13,148,136,0.14); }
+    .region-card.dimmed { opacity: 0.72; }
+    .region-card.dimmed:hover { opacity: 1; }
+
+    .region-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .tag {
+      display: inline-flex; align-items: center; padding: 2px 9px;
+      border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .tag-indigo { background: #e0e7ff; color: var(--indigo-dark); }
+    .tag-teal { background: #ccfbf1; color: var(--teal-dark); }
+    .tag-amber { background: #fef3c7; color: var(--amber-dark); }
+    .tag-emerald { background: var(--emerald-soft); color: var(--emerald-dark); }
+    .tag-slate { background: var(--surface-soft); color: var(--text-sub); }
+
+    .region-big-title { font-size: 21px; font-weight: 800; margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+    .region-big-title.indigo { color: var(--indigo-dark); }
+    .region-big-title.teal { color: var(--teal-dark); }
+    .region-ico-box {
+      width: 40px; height: 40px; border-radius: 12px; color: #fff;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .region-ico-box.indigo { background: var(--indigo); }
+    .region-ico-box.teal { background: var(--teal); }
+    .region-card-desc { font-size: 12px; color: var(--text-sub); margin: 10px 0 0; line-height: 1.55; }
+
+    /* Category & Subtype Cards */
+    .cat-btn, .sub-btn {
+      text-align: left; padding: 15px; border-radius: var(--radius-md);
+      border: 2px solid var(--border); background: var(--surface);
+      transition: all 0.16s ease; width: 100%;
+    }
+    .cat-btn:hover { border-color: var(--border-strong); background: #fafcff; }
+    .cat-btn.sel-indigo { border-color: var(--indigo); background: var(--indigo-soft); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+    .cat-btn.sel-teal { border-color: var(--teal); background: var(--teal-soft); box-shadow: 0 0 0 3px rgba(13,148,136,0.12); }
+
+    .sub-btn.sel-indigo { border-color: var(--indigo); background: var(--indigo); color: #fff; box-shadow: var(--shadow-md); }
+    .sub-btn.sel-teal { border-color: var(--teal); background: var(--teal); color: #fff; box-shadow: var(--shadow-md); }
+    .sub-btn:not(.sel-indigo):not(.sel-teal):hover { border-color: var(--border-strong); background: #f8fafc; }
+
+    .item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .item-title { font-size: 15px; font-weight: 700; }
+    .item-sub { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+    .sel-indigo .item-sub, .sel-teal .item-sub { color: rgba(255,255,255,0.82); }
+    .item-body { font-size: 12px; color: var(--text-sub); margin: 0; line-height: 1.5; }
+    .sel-indigo .item-body, .sel-teal .item-body { color: rgba(255,255,255,0.95); }
+
+    /* Assessment Panel */
+    .assess-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 900px) { .assess-grid { grid-template-columns: 7fr 5fr; } }
+
+    .lesion-box {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 8px 12px; font-size: 12px;
+    }
+    .lesion-label { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .lesion-val { font-weight: 700; color: var(--text); }
+
+    .check-card {
+      display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px;
+      border-radius: var(--radius-md); border: 1px solid var(--border);
+      background: #f8fafc; cursor: pointer; transition: all 0.15s ease;
+    }
+    .check-card.checked { border-color: var(--amber); background: var(--amber-soft); }
+    .check-card input[type="checkbox"] { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--amber); flex-shrink: 0; }
+    .check-text { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.45; }
+    .check-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; display: flex; align-items: flex-start; gap: 4px; }
+
+    .info-box {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 14px;
+    }
+    .info-box.rose { background: var(--rose-soft); border-color: var(--rose-border); }
+    .info-box h3 { font-size: 12px; font-weight: 700; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
+    .test-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .test-name { font-size: 12px; font-weight: 700; color: var(--text); }
+    .test-detail { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+
+    .decision-bar {
+      margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .btn-secondary {
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      padding: 10px 16px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600;
+    }
+    .btn-secondary:hover { background: var(--surface-soft); }
+    .btn-secondary.selected { background: #e2e8f0; border-color: #94a3b8; }
+    .btn-positive {
+      border: 0; background: #0f172a; color: #fff;
+      padding: 10px 18px; border-radius: var(--radius-md); font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 7px; box-shadow: var(--shadow-sm);
+    }
+    .btn-positive.highlight { background: var(--amber); box-shadow: 0 0 0 3px rgba(217,119,6,0.2); }
+    .btn-positive.highlight:hover { background: #b45309; }
+
+    /* Training Panel */
+    .training-wrap {
+      background: linear-gradient(135deg, #fffbeb 0%, #ffffff 55%, #f0fdfa 100%);
+      border: 2px solid var(--amber-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .training-card {
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: var(--radius-md); padding: 16px; transition: all 0.16s ease;
+    }
+    .training-card.selected { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13,148,136,0.12); }
+    .tr-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .tr-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .tr-name { font-size: 15px; font-weight: 700; margin: 0; }
+    .tr-steps { font-size: 13px; color: #334155; margin: 0 0 12px; line-height: 1.65; }
+    .tr-cite {
+      font-size: 11px; color: var(--text-muted); background: var(--bg);
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 7px 10px; display: flex; align-items: flex-start; gap: 6px;
+    }
+    .btn-add-tr {
+      border: 0; padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+      background: var(--surface-soft); color: var(--text);
+    }
+    .btn-add-tr:hover { background: #e2e8f0; }
+    .btn-add-tr.added { background: var(--teal); color: #fff; }
+    .btn-add-tr.added:hover { background: #0f766e; }
+
+    /* Catalog View */
+    .search-wrap { position: relative; margin-top: 12px; }
+    .search-wrap .ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+    .search-input {
+      width: 100%; padding: 10px 14px 10px 36px; font-size: 14px;
+      border-radius: var(--radius-md); border: 1px solid var(--border-strong);
+      outline: none; background: var(--surface);
+    }
+    .search-input:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(79,70,229,0.15); }
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-btn {
+      border: 0; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: var(--surface-soft); color: var(--text-sub);
+    }
+    .filter-btn.active { background: #0f172a; color: #fff; }
+
+    .cat-group-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm);
+    }
+    .cat-group-head {
+      padding: 12px 18px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .cat-group-head.indigo { background: rgba(238,242,255,0.65); }
+    .cat-group-head.teal { background: rgba(240,253,250,0.75); }
+    .cat-row {
+      padding: 14px 18px; border-top: 1px solid #f1f5f9;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .cat-row:first-child { border-top: 0; }
+    .cat-row:hover { background: #f8fafc; }
+
+    /* Drawer & Modal */
+    .overlay {
+      position: fixed; inset: 0; z-index: 40;
+      background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px);
+    }
+    .drawer {
+      position: fixed; top: 0; right: 0; z-index: 50;
+      height: 100%; width: 100%; max-width: 440px;
+      background: var(--surface); box-shadow: var(--shadow-lg);
+      border-left: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      transform: translateX(100%); transition: transform 0.22s ease;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .drawer-foot { padding: 14px 20px; border-top: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; gap: 8px; }
+
+    .modal-box {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      z-index: 60; width: calc(100% - 32px); max-width: 460px;
+      background: var(--surface); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+      padding: 20px;
+    }
+
+    /* Footer & Toast */
+    .app-footer {
+      background: var(--surface); border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+    .footer-inner {
+      max-width: 1140px; margin: 0 auto; padding: 14px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11px; color: var(--text-muted);
+    }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 70; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 8px;
+      max-width: calc(100% - 32px);
+    }
+
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg>
+        </div>
+        <div>
+          <h1 class="brand-title">高次脳機能 臨床ナビゲーター</h1>
+          <p class="brand-sub">前方／後方からの階層分析・エビデンスベース訓練立案（オフライン対応）</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="tab-group" role="tablist">
+          <button id="tab-navigator" type="button" role="tab" class="tab-btn active">段階ナビ</button>
+          <button id="tab-catalog" type="button" role="tab" class="tab-btn">全体マップ</button>
+        </div>
+
+        <button id="btn-install-app" type="button" class="btn-install" title="スマホ・PCにアプリとして追加">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>アプリ化</span>
+        </button>
+
+        <button id="btn-open-drawer" type="button" class="btn-dark">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+          <span>訓練立案メモ</span>
+          <span id="plan-badge" class="badge-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-wrap">
+
+    <!-- Navigator View -->
+    <section id="view-navigator" class="stack">
+      <!-- Step Progress -->
+      <div class="card" style="padding: 14px 18px;">
+        <div class="step-top">
+          <div id="breadcrumb-bar" class="breadcrumbs"></div>
+          <div class="quick-btns">
+            <button id="btn-demo-apraxia" type="button" class="btn-pill-teal">
+              <span>例：後方→失行→観念失行</span>
+            </button>
+            <button id="btn-reset-flow" type="button" class="btn-pill-soft">
+              <span>最初から</span>
+            </button>
+          </div>
+        </div>
+        <div id="step-indicator" class="step-bar"></div>
+      </div>
+
+      <!-- STEP 1: Region Selection -->
+      <div class="card">
+        <div class="region-layout">
+          <div class="brain-box">
+            <div class="brain-caption">脳領域マップ（クリックで選択）</div>
+            <svg id="brain-svg" viewBox="0 0 260 190" class="brain-svg" aria-label="脳の前方・後方領域マップ">
+              <ellipse cx="130" cy="176" rx="75" ry="6" fill="#e2e8f0" opacity="0.65"></ellipse>
+              <path d="M138 138 C142 155, 146 168, 152 172 L166 172 C164 160, 162 146, 162 135 Z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"></path>
+              <path d="M162 128 C186 128, 210 136, 212 152 C214 164, 194 170, 174 166 C164 164, 160 154, 160 142 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"></path>
+              <g id="svg-region-anterior" class="brain-region" data-region="anterior">
+                <path id="svg-path-anterior" d="M126 24 C95 22, 58 34, 38 62 C22 84, 24 114, 42 128 C58 140, 82 138, 102 132 C112 128, 118 118, 122 104 C126 84, 130 56, 126 24 Z" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"></path>
+                <path d="M62 46 C78 42, 96 44, 112 50" fill="none" stroke="#6366f1" stroke-width="1.3" stroke-linecap="round" opacity="0.45"></path>
+                <path d="M52 114 C72 110, 92 112, 108 116" fill="none" stroke="#6366f1" stroke-width="1.3" stroke-linecap="round" opacity="0.45"></path>
+                <text x="76" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#312e81">前方領域</text>
+                <text x="76" y="96" text-anchor="middle" font-size="9.5" font-weight="500" fill="#4338ca">前頭葉系</text>
+              </g>
+              <g id="svg-region-posterior" class="brain-region" data-region="posterior">
+                <path id="svg-path-posterior" d="M126 24 C162 22, 204 38, 224 66 C240 88, 236 118, 214 130 C196 140, 166 138, 144 138 C126 138, 112 136, 104 131 C114 124, 120 112, 123 98 C127 78, 130 52, 126 24 Z" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.5"></path>
+                <path d="M146 46 C168 42, 192 48, 208 58" fill="none" stroke="#14b8a6" stroke-width="1.3" stroke-linecap="round" opacity="0.45"></path>
+                <path d="M140 116 C164 110, 192 110, 212 116" fill="none" stroke="#14b8a6" stroke-width="1.3" stroke-linecap="round" opacity="0.45"></path>
+                <text x="178" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#134e4a">後方領域</text>
+                <text x="178" y="96" text-anchor="middle" font-size="9.5" font-weight="500" fill="#0f766e">頭頂・側頭・後頭</text>
+              </g>
+              <text x="26" y="156" font-size="10" font-weight="600" fill="#64748b">← 前（額側）</text>
+              <text x="180" y="156" font-size="10" font-weight="600" fill="#64748b">後（後頭）→</text>
+            </svg>
+          </div>
+
+          <div class="region-content">
+            <div class="sec-title-wrap" style="margin-bottom: 8px;">
+              <span class="sec-num">1</span>
+              <h2 class="sec-title">まずは大まかな領域を選択：前方？ 後方？</h2>
+            </div>
+            <p class="sec-desc">
+              臨床像や画像所見から、実行・注意・行動・発話の制御が中心の<strong>「前方領域」</strong>か、動作・知覚・言語理解・空間認識が中心の<strong>「後方領域」</strong>かを選んでください。
+            </p>
+
+            <div class="grid-2">
+              <button id="btn-region-anterior" type="button" data-region="anterior" class="region-card indigo-idle">
+                <div class="region-card-top">
+                  <div>
+                    <span class="tag tag-indigo">前頭葉・前部ネットワーク</span>
+                    <div class="region-big-title indigo">前方？ ›</div>
+                  </div>
+                  <div class="region-ico-box indigo" aria-hidden="true">
+                    <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                  </div>
+                </div>
+                <p class="region-card-desc">遂行機能障害・注意障害・社会的行動障害・ブローカ失語／発語失行・記憶（検索・展望／辺縁系）</p>
+              </button>
+
+              <button id="btn-region-posterior" type="button" data-region="posterior" class="region-card teal-idle">
+                <div class="region-card-top">
+                  <div>
+                    <span class="tag tag-teal">頭頂葉・側頭葉・後頭葉</span>
+                    <div class="region-big-title teal">後方？ ›</div>
+                  </div>
+                  <div class="region-ico-box teal" aria-hidden="true">
+                    <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </div>
+                </div>
+                <p class="region-card-desc">失行（観念・観念運動など）・失認（視覚・相貌・病態）・後方失語（理解・喚語）・半側空間無視</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2–5 Dynamic Containers -->
+      <div id="section-categories" class="hidden"></div>
+      <div id="section-subtypes" class="hidden"></div>
+      <div id="section-assessment" class="hidden"></div>
+      <div id="section-training" class="hidden"></div>
+    </section>
+
+    <!-- Catalog View -->
+    <section id="view-catalog" class="hidden stack">
+      <div class="card">
+        <div class="sec-head" style="margin-bottom: 4px;">
+          <div>
+            <h2 class="sec-title">高次脳機能障害 全体マップ（全27小項目）</h2>
+            <p style="font-size:12px;color:var(--text-muted);margin:4px 0 0;">大項目・小項目・標準検査・訓練アプローチを横断検索し、クリックで詳細評価へ移動できます。</p>
+          </div>
+          <div class="filter-row">
+            <button type="button" data-cat-filter="all" class="filter-btn active">すべて</button>
+            <button type="button" data-cat-filter="anterior" class="filter-btn">前方領域</button>
+            <button type="button" data-cat-filter="posterior" class="filter-btn">後方領域</button>
+          </div>
+        </div>
+        <div class="search-wrap">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="catalog-search" type="text" class="search-input" placeholder="症状名・検査名・訓練法で検索（例：観念失行、SPTA、プリズム、GMT、SFA、BIT）...">
+        </div>
+      </div>
+
+      <div id="catalog-list" class="stack"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <div>主な根拠：Cicerone et al. (2019) / INCOG 2.0 (2023) / Cochrane Reviews (Brady 2016; Longley 2021) / 日本高次脳機能障害学会・脳卒中治療ガイドライン</div>
+      <div>※臨床判断・訓練立案の補助ツールです（診断を代替するものではありません）</div>
+    </div>
+  </footer>
+
+  <!-- Training Plan Drawer -->
+  <div id="drawer-overlay" class="overlay hidden"></div>
+  <aside id="plan-drawer" class="drawer" aria-label="訓練立案メモ">
+    <div class="drawer-head">
+      <h2 style="font-size:15px;font-weight:700;margin:0;">訓練立案メモ（ケースサマリー）</h2>
+      <button id="btn-close-drawer" type="button" class="btn-pill-soft" aria-label="閉じる">✕</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+    <div class="drawer-foot">
+      <button id="btn-copy-summary" type="button" class="btn-dark" style="width:100%;justify-content:center;padding:10px 14px;font-size:13px;">
+        カルテ・カンファレンス用にコピー
+      </button>
+      <button id="btn-clear-plan" type="button" class="btn-secondary" style="width:100%;padding:8px 12px;font-size:12px;">
+        メモをすべてクリア
+      </button>
+    </div>
+  </aside>
+
+  <!-- PWA Install Guide Modal -->
+  <div id="install-overlay" class="overlay hidden"></div>
+  <div id="install-modal" class="modal-box hidden" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <h2 id="install-modal-title" style="font-size:16px;font-weight:700;margin:0;">スマホ・PCへのアプリ追加（PWA）</h2>
+      <button id="btn-close-install" type="button" class="btn-pill-soft" aria-label="閉じる">✕</button>
+    </div>
+    <div style="font-size:13px;color:var(--text-sub);display:flex;flex-direction:column;gap:12px;">
+      <p style="margin:0;">このアプリは外部CDNに依存しない<strong>完全オフライン対応</strong>です。ホーム画面に追加すると、通常アプリと同様に全画面・オフラインで起動できます。</p>
+      <div class="info-box">
+        <div style="font-weight:700;color:var(--text);margin-bottom:4px;">iPhone / iPad（Safari）</div>
+        <div>画面下部の<strong>「共有」ボタン</strong> → <strong>「ホーム画面に追加」</strong> → <strong>「追加」</strong>をタップしてください。</div>
+      </div>
+      <div class="info-box">
+        <div style="font-weight:700;color:var(--text);margin-bottom:4px;">Android（Chrome）/ PC（Chrome・Edge）</div>
+        <div>アドレスバーのインストールアイコン、またはメニューの<strong>「アプリをインストール」</strong>を選択してください。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span style="color:#2dd4bf;">✓</span>
+    <span id="toast-message"></span>
+  </div>
+
+  <script>
+    const CLINICAL_DATA = {
+      anterior: {
+        id: 'anterior',
+        name: '前方領域',
+        shortLabel: '前方？',
+        anatomy: '前頭葉（背外側・眼窩面・内側帯状回・ブローカ野）および前頭-皮質下・辺縁系ネットワーク',
+        theme: 'indigo',
+        categories: [
+          {
+            id: 'executive',
+            name: '遂行機能障害',
+            en: 'Executive Dysfunction',
+            lesion: '前頭前野背外側部（DLPFC）・前頭-線条体回路',
+            summary: '段取りが立てられない、途中で脱線する、柔軟に切り替えられない、間違いに気づけない',
+            subtypes: [
+              {
+                id: 'exec-planning',
+                name: '計画・目標管理障害',
+                en: 'Goal Neglect / Planning Deficit',
+                lesion: '背外側前頭前野（DLPFC）',
+                overview: '複雑なADL/IADL（調理・服薬・買い物・スケジュール管理）で手順の組み立てや目標維持が崩れる。',
+                bedsideChecks: [
+                  { text: '複数工程のある作業（お茶を淹れる、調理、荷造り）で手順の抜けや順序の混乱が生じるか', hint: '口頭で目標を言えても実行時に抜け落ちる（Goal Neglect）' },
+                  { text: '時間制限や予定変更がある場面で、優先順位をつけられず立ち止まるか', hint: '非定型課題で顕著になる' },
+                  { text: '作業の途中で別の刺激に気を取られ、元の目的に戻れなくなるか', hint: '外部キューなしでの目標維持を確認' }
+                ],
+                standardizedTests: [
+                  { name: 'BADS（遂行機能障害症候群の行動評価）', detail: '動物園地図検査・修正6要素検査で生態学的妥当性の高い計画性を評価' },
+                  { name: 'TMT-B（Trail Making Test Part B）', detail: '系列切り替えと目標維持の効率を評価' },
+                  { name: 'FAB（Frontal Assessment Battery）', detail: 'ベッドサイドでの前頭葉機能スクリーニング' }
+                ],
+                differentials: '重度の記憶障害や失行・注意障害による手順崩壊と鑑別する。単一工程の道具操作は保たれる点が観念失行と異なる。',
+                trainings: [
+                  {
+                    name: 'Goal Management Training（GMT：目標管理訓練）',
+                    type: '代償・メタ認知戦略',
+                    evidence: 'Practice Standard / INCOG 2.0 Level A',
+                    citation: 'Cicerone et al., 2019; Levine et al., 2011; Stamenova & Levine, 2019; INCOG 2.0 (Jeffay et al., 2023)',
+                    steps: '「STOP（一旦止まる）→ DEFINE（目標を決める）→ LIST（手順を書き出す）→ LEARN（確認）→ CHECK（見直す）」の5段階を日常課題で反復内在化する。軽〜中等度の病識がある症例に最も有効。'
+                  },
+                  {
+                    name: 'チェックリスト・外部スケジュール補助の導入',
+                    type: '環境調整・代償',
+                    evidence: 'INCOG 2.0 Level A / Practice Guideline',
+                    citation: 'INCOG 2.0 (Jeffay et al., 2023); Cicerone et al., 2019',
+                    steps: '手順書（写真・番号付き）、スマホのアラーム、ToDoリストを実際の生活場面で使う練習を体系的に指導する。重度例や病識低下例ではGMTより優先。'
+                  },
+                  {
+                    name: '課題分解（Task Analysis）とエラーレス手順訓練',
+                    type: '機能的ADL訓練',
+                    evidence: 'INCOG 2.0 Level B',
+                    citation: 'Jeffay et al., 2023',
+                    steps: '目的のIADLを小ステップに分解し、誤りを起こさせない手がかり付きで実環境にて反復練習し、徐々に手がかりをフェイディングする。'
+                  }
+                ]
+              },
+              {
+                id: 'exec-flexibility',
+                name: '認知的柔軟性障害・保続',
+                en: 'Set-Shifting Deficit / Perseveration',
+                lesion: '背外側前頭前野・前帯状皮質',
+                overview: 'ルールの変更に対応できず直前の反応を繰り返す（保続）、一つの視点に固執する。',
+                bedsideChecks: [
+                  { text: '課題やルールの変更を伝えても、前のやり方を繰り返してしまうか（保続）', hint: '書字・描画・会話の話題転換で確認' },
+                  { text: '予想外のトラブル（品切れ・予定変更）に直面した際、代替案を思いつけず混乱するか', hint: '柔軟な問題解決の可否を確認' },
+                  { text: '運動系列課題（Luriaのグー・チョキ・パーなど）で同じ手の形を繰り返すか', hint: 'FAB運動プログラミング項目で簡易確認可' }
+                ],
+                standardizedTests: [
+                  { name: 'WCST（ウィスコンシン・カード分類検査）', detail: '保続性誤反応（PE）と達成カテゴリー数でセット転換を定量評価' },
+                  { name: 'BADS（規則変換カード検査）', detail: '単純ルールから新ルールへの切り替え能力を評価' },
+                  { name: '語流暢性課題（VFT：語音・カテゴリー）', detail: '探索戦略の切り替えと保続の有無を観察' }
+                ],
+                differentials: '聴理解障害（ルール変更の指示が理解できていない）や注意の転導性と区別する。',
+                trainings: [
+                  {
+                    name: '問題解決訓練（Problem-Solving Training）',
+                    type: 'メタ認知戦略',
+                    evidence: 'Practice Standard / INCOG 2.0 Level A',
+                    citation: 'Cicerone et al., 2019; Jeffay et al., 2023',
+                    steps: '「問題定義 → 代替案を複数挙げる → 長所短所を比較 → 1つ選び実行 → 結果評価」の枠組みを実際の生活トラブル事例で練習する。'
+                  },
+                  {
+                    name: '事前リハーサルと「もし〜なら」プラン（Implementation Intentions）',
+                    type: '代償戦略',
+                    evidence: 'INCOG 2.0 Level B',
+                    citation: 'Jeffay et al., 2023',
+                    steps: '予定変更が起きやすい場面を予測し、「もし電車が遅れたら、家族にLINEする」のようにIF-THEN形式で代替行動を事前にカード化・リハーサルしておく。'
+                  },
+                  {
+                    name: '環境構造化と合図による切り替え支援',
+                    type: '環境調整',
+                    evidence: 'INCOG 2.0 Level C',
+                    citation: 'Jeffay et al., 2023',
+                    steps: '活動が変わる際に明確な区切り（タイマー・休憩・場所移動・視覚的キュー）を設け、前課題からの保続を断ち切る。'
+                  }
+                ]
+              },
+              {
+                id: 'exec-monitoring',
+                name: '自己モニタリング・エラー修正障害',
+                en: 'Impaired Self-Monitoring & Self-Awareness',
+                lesion: '前頭極・前帯状皮質（ACC）・右前頭葉',
+                overview: '自分のミスや障害の影響に気づかず（病識低下）、修正行動が起きない。',
+                bedsideChecks: [
+                  { text: '課題遂行前に「完璧にできる」と過大評価し、失敗後も原因を外的要因に帰属するか', hint: '予測と実際の成績の乖離（Anticipatory awareness）を確認' },
+                  { text: '作業中に明らかなミスをしても、指摘されるまで気づかず続行するか', hint: 'Emergent awareness の確認' },
+                  { text: '安全確認（車椅子ブレーキ、火の元、服薬チェック）を省いてしまうか', hint: '日常場面での自己点検行動を観察' }
+                ],
+                standardizedTests: [
+                  { name: 'DEX（遂行機能障害質問紙：本人評定 vs 家族・スタッフ評定）', detail: 'BADS付属。本人と他者のスコア乖離で病識低下を定量化' },
+                  { name: 'PCRS（Patient Competency Rating Scale）', detail: 'ADL/社会的機能の自己評価と他者評価のギャップを確認' }
+                ],
+                differentials: '右頭頂葉損傷に伴う身体麻痺の病態失認（アノソグノジア）や、心理的否認との違いを考慮する。',
+                trainings: [
+                  {
+                    name: '予測–実行–振り返り（Predict-Perform-Review）とビデオフィードバック',
+                    type: 'メタ認知訓練',
+                    evidence: 'INCOG 2.0 Level A / Practice Guideline',
+                    citation: 'Jeffay et al., 2023; Cicerone et al., 2019',
+                    steps: '課題前に達成予想を立て、実行後に具体的・非批判的なフィードバック（または動画視聴）を行い、予想と結果の差を本人自身に言語化してもらう。'
+                  },
+                  {
+                    name: '自己教示法（Self-Instruction / Verbal Regulation）',
+                    type: '代償戦略',
+                    evidence: 'Practice Guideline',
+                    citation: 'Cicerone et al., 2019',
+                    steps: '「ブレーキよし、フットレストよし」と声に出して確認する手順を習慣化し、内言化へと移行する。'
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'attention',
+            name: '注意障害',
+            en: 'Attention & Processing Speed Deficits',
+            lesion: '前頭-頭頂注意ネットワーク・前帯状皮質・脳幹網様体賦活系',
+            summary: '集中が続かない、周囲に気を取られる、同時作業ができない、反応が遅い',
+            subtypes: [
+              {
+                id: 'attn-sustained',
+                name: '持続性・選択性注意障害',
+                en: 'Sustained & Selective Attention Deficit',
+                lesion: '右前頭-頭頂ネットワーク・網様体賦活系',
+                overview: '単調な作業を一定時間保てずパフォーマンスが低下する、あるいは雑音・視覚刺激に邪魔されやすい。',
+                bedsideChecks: [
+                  { text: '会話や作業を始めて数分で視線が逸れる、うとうとする、誤答が増えるか', hint: '時間経過による疲労・変動を観察' },
+                  { text: 'テレビや周囲の話し声があると、目の前の課題が全く進まなくなるか', hint: '妨害刺激下での選択性注意を確認' },
+                  { text: '抹消課題や音読で、見落としや行飛ばしがランダムに生じるか', hint: '左右偏りがあれば半側空間無視も評価' }
+                ],
+                standardizedTests: [
+                  { name: 'CAT-R（改訂版 標準注意検査法）', detail: 'Visual Cancellation Task（視覚性抹消）、CPT（持続性注意）、SDMT等で下位機能をプロファイル評価' },
+                  { name: 'D-CAT（注意機能スクリーニング検査）', detail: '短時間で選択性・持続性注意の作業量と見落とし率を評価' },
+                  { name: 'TMT-A（Trail Making Test Part A）', detail: '視覚探索と注意の持続・処理速度を評価' }
+                ],
+                differentials: 'せん妄・意識障害・睡眠不足・薬剤性鎮静・うつ状態・疲労との鑑別が最優先。',
+                trainings: [
+                  {
+                    name: '直接注意訓練＋メタ認知戦略訓練の併用（APT等）',
+                    type: '直接訓練＋メタ認知',
+                    evidence: 'Practice Standard / INCOG 2.0 Level A',
+                    citation: 'Cicerone et al., 2019; Ponsford et al., 2023 (INCOG 2.0 Part II)',
+                    steps: '亜急性期〜回復期以降に、階層的注意課題（Attention Process Training等）単独ではなく、「集中が切れたら深呼吸して戻る」「休憩タイマーを使う」といったメタ認知戦略を必ず併用し、日常活動への般化を図る。※急性期の単独コンピュータ訓練はエビデンス不十分。'
+                  },
+                  {
+                    name: '環境調整とペーシング（刺激制御・休憩スケジュール）',
+                    type: '環境調整・代償',
+                    evidence: 'INCOG 2.0 Level B',
+                    citation: 'Ponsford et al., 2023',
+                    steps: '作業机から不要物を撤去し、静かな環境やパーテーションを活用。集中可能時間に合わせて「15分作業＋5分休憩」のように意図的ペーシングを構造化する。'
+                  }
+                ]
+              },
+              {
+                id: 'attn-divided',
+                name: '転換性・配分性注意障害',
+                en: 'Alternating & Divided Attention Deficit',
+                lesion: '背外側前頭前野・前帯状皮質',
+                overview: '二つのことを同時にこなせない（話しながら歩く、メモを取りながら聞く）、作業の中断から復帰できない。',
+                bedsideChecks: [
+                  { text: '歩きながら話しかけると立ち止まってしまう（Stops walking when talking）か', hint: '二重課題干渉による転倒リスクの重要サイン' },
+                  { text: '電話のメモを取る、調理中に別工程を気にするなど同時処理でフリーズするか', hint: '生活場面でのマルチタスク負荷を確認' },
+                  { text: '作業を中断された後、元の作業のどこまで進んでいたか分からなくなるか', hint: '転換性注意とワーキングメモリの連動を確認' }
+                ],
+                standardizedTests: [
+                  { name: 'CAT-R（PASAT・位置拾い・記憶更新検査）', detail: '聴覚性情報処理と配分性・転換性注意を評価' },
+                  { name: 'TMT-B（Trail Making Test Part B）', detail: '数字とひらがなの交互連結による注意転換を評価' }
+                ],
+                differentials: '処理速度の全般低下やワーキングメモリ容量の減少が背景にあることが多い。',
+                trainings: [
+                  {
+                    name: 'シングルタスク化と行動ルール化（代償戦略）',
+                    type: '代償戦略',
+                    evidence: 'INCOG 2.0 Level A',
+                    citation: 'Ponsford et al., 2023; Cicerone et al., 2019',
+                    steps: '「歩くときは話さない」「メモを取るときは相手に待ってもらう」など、二重課題を意図的に単一課題へ分解する生活ルールを確立する。'
+                  },
+                  {
+                    name: '二重課題の段階的練習（Dual-Task Training）',
+                    type: '機能的訓練',
+                    evidence: 'Practice Guideline / INCOG 2.0 Level B',
+                    citation: 'Ponsford et al., 2023',
+                    steps: '安全が確保された環境で、低負荷の二重課題から実際の生活課題（歩行＋会話、聴取＋メモ）へと段階的に負荷を上げ、自己モニタリング戦略を併用する。'
+                  }
+                ]
+              },
+              {
+                id: 'attn-speed-wm',
+                name: '情報処理速度低下・ワーキングメモリ障害',
+                en: 'Processing Speed & Working Memory Deficit',
+                lesion: 'びまん性軸索損傷・前頭-頭頂白質連絡路・皮質下',
+                overview: '情報の処理に時間がかかり、会話のテンポについていけない。頭の中で一時的に情報を保持・操作できない。',
+                bedsideChecks: [
+                  { text: '早口の説明や長い指示だと途中でついていけず聞き返すか', hint: '情報量と提示速度の影響を確認' },
+                  { text: '数唱の逆唱（3〜4桁）や簡単な暗算で、保持している情報がすぐ消えるか', hint: 'ワーキングメモリ操作の確認' },
+                  { text: '時間制限を外してゆっくり行えば正答できるか', hint: '正確性と処理速度の解離を確認' }
+                ],
+                standardizedTests: [
+                  { name: 'CAT-R（SDMT・PASAT・逆唱）', detail: '情報処理速度と作動記憶の容量を標準値と比較' },
+                  { name: 'WAIS-IV（処理速度指標 PSI / ワーキングメモリ指標 WMI）', detail: '符号・記号探し・数唱・算数で詳細評価' }
+                ],
+                differentials: '失語症による聴理解障害や運動緩慢（パーキンソニズム）と区別する。',
+                trainings: [
+                  {
+                    name: '時間圧力管理（Time Pressure Management: TPM）',
+                    type: 'メタ認知・代償戦略',
+                    evidence: 'Practice Standard / INCOG 2.0 Level A',
+                    citation: 'Cicerone et al., 2019; Ponsford et al., 2023 (Fasotti et al.)',
+                    steps: '「時間的切迫感に気づく → 事前計画で時間を作る → 緊急時は『少し待ってください』と時間を確保する」という自己管理戦略を生活場面で練習する。'
+                  },
+                  {
+                    name: 'ワーキングメモリに対する直接訓練＋戦略併用',
+                    type: '直接訓練＋戦略',
+                    evidence: 'Practice Guideline',
+                    citation: 'Cicerone et al., 2019',
+                    steps: '回復期以降にN-backや記憶更新課題などのモジュール訓練を行う場合は、チャンク化・復唱・メモ併用などの日常的代償戦略と組み合わせて実施する。'
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'social-behavior',
+            name: '社会的行動・情動障害',
+            en: 'Social Behavior & Emotional Disorders',
+            lesion: '前頭葉眼窩面・腹内側前頭前野（vmPFC）・前帯状回・扁桃体連関',
+            summary: '怒りっぽい・衝動的、逆に全く動かない（アパシー）、空気や他者の感情が読めない',
+            subtypes: [
+              {
+                id: 'beh-disinhibition',
+                name: '脱抑制・易怒性・衝動性',
+                en: 'Disinhibition / Irritability / Impulsivity',
+                lesion: '眼窩前頭前野（OFC）・腹内側前頭前野',
+                overview: '些細なことで激昂する、場にそぐわない発言・行動を抑えられない、待つことができない。',
+                bedsideChecks: [
+                  { text: '予定変更や注意を受けた際、急激なイライラ・暴言・拒否反応が出るか', hint: 'トリガー（疲労・騒音・指摘の仕方）を観察' },
+                  { text: '初対面の相手にも馴れ馴れしい、不適切な冗談や衝動的な行動がみられるか', hint: '社会的ブレーキの低下を確認' },
+                  { text: '興奮後、しばらくするとケロッとしている、または本人も後悔しているか', hint: '情動制御の脆弱性を確認' }
+                ],
+                standardizedTests: [
+                  { name: 'NPI（Neuropsychiatric Inventory）', detail: '易刺激性・脱抑制・興奮の頻度と重症度、介護負担を評価' },
+                  { name: 'ABC行動記録（Antecedent-Behavior-Consequence）', detail: '先行事象・問題行動・結果の因果関係を機能分析' }
+                ],
+                differentials: '疼痛・便秘・不眠・環境ストレス・せん妄・てんかん発作後もうろう状態・薬剤性アカシジアを除外する。',
+                trainings: [
+                  {
+                    name: 'ポジティブ行動支援（PBS）とABC分析に基づく環境調整',
+                    type: '行動療法・環境調整',
+                    evidence: 'INCOG 2.0 Level B / Practice Guideline',
+                    citation: 'INCOG 2.0 (Togher et al., 2023); Cicerone et al., 2019',
+                    steps: '問題行動の直前（先行刺激：疲労、騒音、否定的な指摘）をABC分析で特定し、トリガーを回避する環境調整と、望ましい代替行動への即時強化を行う。'
+                  },
+                  {
+                    name: 'アンガーマネジメント・クールダウン手続きの事前合意',
+                    type: 'メタ認知・家族指導',
+                    evidence: 'Practice Guideline',
+                    citation: 'Cicerone et al., 2019',
+                    steps: '落ち着いている時に「イライラのサインが出たら5分席を外す」などの合図を本人・家族・スタッフ間で決め、興奮時は議論せず静かに話題転換・休憩を促す。'
+                  }
+                ]
+              },
+              {
+                id: 'beh-apathy',
+                name: 'アパシー・自発性低下',
+                en: 'Apathy / Abulia',
+                lesion: '内側前頭前野・前帯状皮質（ACC）・基底核-前頭葉ループ',
+                overview: '意欲・自発的行動が著しく低下し、促されないと動かない。悲哀感や自己否定は乏しいことが多い。',
+                bedsideChecks: [
+                  { text: '促せば活動に参加できるが、自分から行動を開始しようとしないか', hint: '「開始の障害」であり、開始後は継続できることが多い' },
+                  { text: '気分の落ち込み・悲しみ・自責感があるか（うつ病との鑑別）', hint: 'アパシーでは感情の平板化が主体で苦痛の訴えが少ない' },
+                  { text: '以前は好きだった趣味や家族の面会にも無関心になっているか', hint: '発症前との比較を家族から聴取' }
+                ],
+                standardizedTests: [
+                  { name: 'CAS（標準意欲評価法）', detail: '日本高次脳機能障害学会標準。面接・日常行動・自由時間観察で意欲低下を多面的に評価' },
+                  { name: 'やる気スコア（Starkstein Apathy Scale）', detail: '16点以上でアパシー疑いのスクリーニング' }
+                ],
+                differentials: '脳卒中後うつ病（PSD）、甲状腺機能低下症、薬剤性鎮静、重度の疲労と鑑別する。',
+                trainings: [
+                  {
+                    name: '行動活性化と外部トリガー（日課表・声かけ）の構造化',
+                    type: '環境調整・行動支援',
+                    evidence: 'INCOG 2.0 Level B / Clinical Consensus',
+                    citation: 'Jeffay et al., 2023; Cicerone et al., 2019',
+                    steps: '本人の自発的開始を待たず、1日のルーチン（起床・リハビリ・趣味）を時間割化し、明確な開始キュー（アラーム・家族の簡潔な声かけ）と小さな成功体験を設計する。'
+                  },
+                  {
+                    name: '興味・価値観に基づく意味のある活動（Meaningful Activity）の選択',
+                    type: '活動参加アプローチ',
+                    evidence: 'Practice Option / Clinical Consensus',
+                    citation: 'Cicerone et al., 2019',
+                    steps: '単純作業ではなく、発症前の役割・趣味・社会的つながりに関連する課題を設定し、選択肢を2択程度に絞って提示する（選択負荷を軽減）。'
+                  }
+                ]
+              },
+              {
+                id: 'beh-social-cog',
+                name: '社会的認知・認知コミュニケーション障害',
+                en: 'Social Cognition & Cognitive-Communication Disorder',
+                lesion: '右前頭葉・腹内側前頭前野・側頭極・上側頭溝',
+                overview: '表情や声のトーンから相手の感情を読み取れない、皮肉や比喩が通じない、会話のターンテイキングや話題維持が困難。',
+                bedsideChecks: [
+                  { text: '話が回りくどい・脱線する、または相手の反応を見ずに一方的に話し続けるか', hint: '語用論的（プラグマティック）障害の確認' },
+                  { text: '相手の表情（怒り・困惑）や声の抑揚に気づかず、不適切な返答をするか', hint: '表情認知・心の理論（ToM）の確認' },
+                  { text: '皮肉や冗談を文字通りに受け取ってしまうか', hint: '非字義的言語理解の確認' }
+                ],
+                standardizedTests: [
+                  { name: 'LC尺度 / 談話評価・会話分析', detail: '話題維持・ターンテイキング・情報伝達効率を評価' },
+                  { name: 'TASIT / 表情認知課題・心の理論課題（Faux Pas等）', detail: '社会的推論・感情認識を評価' }
+                ],
+                differentials: '失語症（言語記号自体の障害）や難聴と区別する。語彙・文法は保たれても会話の文脈運用が崩れる。',
+                trainings: [
+                  {
+                    name: '社会的コミュニケーションスキル訓練（個別／グループ）',
+                    type: '直接・スキル訓練',
+                    evidence: 'Practice Standard / INCOG 2.0 Level A',
+                    citation: 'Cicerone et al., 2019; INCOG 2.0 Part IV (Togher et al., 2023)',
+                    steps: 'ターンテイキング、話題維持、相手の表情確認などをロールプレイとビデオフィードバックで練習する。グループ訓練は実用場面への般化に有効。'
+                  },
+                  {
+                    name: 'コミュニケーションパートナー訓練（CP Training：家族・スタッフ）',
+                    type: '環境調整・家族指導',
+                    evidence: 'INCOG 2.0 Level A',
+                    citation: 'Togher et al., 2023',
+                    steps: '家族や職場スタッフに対し、明確で直接的な表現を使う、話題が逸れたら穏やかに戻す、視覚的補助を添えるなどの対話技法を指導する。'
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'anterior-language',
+            name: '前方失語・運動性発話障害',
+            en: 'Anterior Aphasia & Apraxia of Speech',
+            lesion: '左下前頭回（ブローカ野）・前部島皮質・中心前回下部',
+            summary: '言葉が出にくい・たどたどしい、音の歪みや探索があるが、日常会話の聴理解は比較的保たれる',
+            subtypes: [
+              {
+                id: 'lang-broca',
+                name: 'ブローカ失語（非流暢性失語）',
+                en: 'Broca Aphasia (Non-fluent Aphasia)',
+                lesion: '左下前頭回（三角部・弁蓋部）および周囲白質',
+                overview: '発話量が少なく努力性・電文体（助詞の脱落）となる。聴理解は日常会話レベルで比較的保たれるが、複雑な構文理解は低下。',
+                bedsideChecks: [
+                  { text: '発話が短く途切れがちで、助詞が抜けた電文体（例：「きのう、病院、行く」）になるか', hint: '非流暢性・失文法の特徴を確認' },
+                  { text: '「はい／いいえ」質問や日常の簡単な指示は概ね理解できるか', hint: '理解と表出の解離を確認（ただし受動態など複雑構文は苦手）' },
+                  { text: '文字カードやジェスチャーを使うと意思疎通が改善するか', hint: '代償手段（AAC）の有効性を確認' }
+                ],
+                standardizedTests: [
+                  { name: 'SLTA（標準失語症検査）', detail: '聴く・話す・読む・書く・計算の5領域を網羅的に評価' },
+                  { name: 'WAB失語症検査', detail: '失語指数（AQ）と流暢性・理解・復唱・呼称から失語型を分類' },
+                  { name: 'CADL（実用コミュニケーション能力検査）', detail: '日常生活での伝達能力を評価' }
+                ],
+                differentials: '純粋な発語失行（書字・構文理解は正常）や構音障害（麻痺性構音障害）と鑑別する。',
+                trainings: [
+                  {
+                    name: '高頻度・集中的言語聴覚療法（SLT）と機能的コミュニケーション訓練',
+                    type: '直接・機能訓練',
+                    evidence: 'Cochrane Review / Practice Standard',
+                    citation: 'Brady et al., 2016 (Cochrane, 57 RCTs); Cicerone et al., 2019',
+                    steps: '言語訓練は未介入と比較し機能的コミュニケーション・表出・読字・書字を有意に改善。高頻度・十分な訓練量が有効だが、疲労・脱落に配慮し個別最適化する。'
+                  },
+                  {
+                    name: 'MIT（メロディック・イントネーション療法）',
+                    type: '直接訓練（右半球賦活）',
+                    evidence: 'メタ解析有効 / 脳卒中ガイドライン改訂2025 推奨度C',
+                    citation: 'Haro-Martínez et al., 2021 (4 RCTs); 脳卒中治療ガイドライン',
+                    steps: '重度非流暢性失語で聴理解が中等度〜良好な例に対し、抑揚（メロディ）と左手タッピングを組み合わせた発話練習を行い、右半球ネットワークを賦活する。'
+                  },
+                  {
+                    name: 'スクリプト訓練・AAC（拡大代替コミュニケーション）導入',
+                    type: '代償・実用訓練',
+                    evidence: 'Practice Guideline / Clinical Evidence',
+                    citation: 'Cicerone et al., 2019; Brady et al., 2016',
+                    steps: '買い物や自己紹介など実生活で使う定型フレーズを反復練習する（Script Training）。同時にコミュニケーションボード・描画・タブレット等のAACとパートナー訓練を併用。'
+                  }
+                ]
+              },
+              {
+                id: 'lang-aos',
+                name: '発語失行（AOS：運動性発話プログラミング障害）',
+                en: 'Apraxia of Speech (AOS)',
+                lesion: '左前部島皮質・下前頭回・中心前回下部',
+                overview: '構音器官の麻痺はないにもかかわらず、発話の運動プログラミングが障害され、音の歪み・探索行動・一貫性のない誤りが生じる。',
+                bedsideChecks: [
+                  { text: '話し始めに口や舌の位置を探す動き（構音探索・試行錯誤）がみられるか', hint: '「た…か…たべもの」のような自己修正・探索' },
+                  { text: '同じ単語を繰り返しても、毎回異なる音の誤りが出るか（非一貫性）', hint: '麻痺性構音障害（一貫した歪み）との重要な鑑別点' },
+                  { text: '自動発話（挨拶・数唱）は滑らかなのに、意識的な復唱や長語になると崩れるか', hint: '意図的運動プログラミングの障害を示唆' }
+                ],
+                standardizedTests: [
+                  { name: 'SLTA（単語の復唱・音読・仮名1文字音読）', detail: '音の歪み・置換・プロソディ異常を質的に分析' },
+                  { name: '交互反復運動（DDK：パタカ課題）と多音節語復唱', detail: '音節長増加に伴う誤り増加とリズム崩れを評価' }
+                ],
+                differentials: '麻痺性構音障害（筋力低下・一貫した歪み）、伝導失語（音韻性錯語だが構音探索や音の歪みは乏しい）と鑑別。',
+                trainings: [
+                  {
+                    name: '構音運動アプローチ（IPT：Integral Stimulation / 8ステップ連続体）',
+                    type: '直接・運動学習訓練',
+                    evidence: 'Practice Guideline / Systematic Review',
+                    citation: 'Wambaugh et al.; Ballard et al. (AOS Systematic Review)',
+                    steps: '「見て・聞いて・一緒に言う」から視覚・聴覚手がかりを段階的に減らし、運動学習原理（ブロック練習→ランダム練習、遅延フィードバック）を用いて構音運動を再学習する。'
+                  },
+                  {
+                    name: 'リズム・ペーシング制御法（Metronome / Pacing Board）',
+                    type: '速度・韻律制御',
+                    evidence: 'Practice Option / Clinical Evidence',
+                    citation: 'Wambaugh et al.',
+                    steps: '発話速度を落とし、メトロノームや指タップに合わせて1音節ずつ区切って発声することで、構音プログラミングの時間的余裕を確保する。'
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'memory',
+            name: '記憶障害（前頭葉検索系／辺縁系）',
+            en: 'Memory Impairment (Retrieval / Prospective / Episodic)',
+            lesion: '前頭前野（検索・展望記憶）および海馬・Papez回路（記銘・保持）',
+            summary: '約束を忘れる、ヒントがあれば思い出せる（前頭葉系）、新しい出来事を覚えられない（辺縁系）',
+            subtypes: [
+              {
+                id: 'mem-prospective',
+                name: '展望記憶・検索障害（前頭葉系）',
+                en: 'Prospective Memory & Retrieval Deficit',
+                lesion: '前頭極（BA10）・背外側前頭前野',
+                overview: '「後で薬を飲む」「3時に電話する」といった未来の予定実行（展望記憶）や、自発的な想起（検索）が障害される。再認やヒント提示では正答しやすい。',
+                bedsideChecks: [
+                  { text: '自由再生では出てこないが、選択肢やヒントを出すと思い出せるか（再認良好）', hint: '記銘ではなく「検索プロセス」の障害を示唆' },
+                  { text: '「リハビリの後でナースコールを押す」などの予定（展望記憶）を忘れるか', hint: '時間ベース／イベントベースの予定実行を確認' },
+                  { text: '出来事の順序や「いつ・誰から聞いたか（ソース記憶）」が混同するか', hint: '前頭葉性記憶障害の典型的特徴' }
+                ],
+                standardizedTests: [
+                  { name: 'RBMT（リバーミード行動記憶検査）', detail: '「持ち物」「約束」「用件」など日常の展望記憶を評価' },
+                  { name: 'WMS-R / 三宅式記銘力検査', detail: '自由再生と再認・手がかり再生の乖離を比較' }
+                ],
+                differentials: '海馬損傷による重度の前向性健忘（ヒントを出しても全く思い出せない）と区別する。',
+                trainings: [
+                  {
+                    name: '外部記憶補助具（メモリーノート・スマホアラーム）の体系的訓練',
+                    type: '代償戦略',
+                    evidence: 'Practice Standard / INCOG 2.0 Level A',
+                    citation: 'Cicerone et al., 2019; INCOG 2.0 Part V (Velikonja et al., 2023)',
+                    steps: '手帳・メモリーノート・スマホのリマインダーを「書く→確認する→実行したら消す」の3段階訓練で習慣化。本人だけでなく家族のサポートも必須。'
+                  },
+                  {
+                    name: '内的記憶戦略（PQRST法・視覚イメージ・連想法）',
+                    type: '内的代償戦略',
+                    evidence: 'Practice Standard / INCOG 2.0 Level A',
+                    citation: 'Cicerone et al., 2019; Velikonja et al., 2023',
+                    steps: '軽〜中等度で遂行機能が保たれている症例に対し、視覚イメージ化やPQRST法（概観・質問・精読・要約・テスト）で検索手がかりを強化する。'
+                  }
+                ]
+              },
+              {
+                id: 'mem-episodic',
+                name: 'エピソード記憶・記銘障害（海馬・辺縁系）',
+                en: 'Anterograde Episodic Amnesia',
+                lesion: '内側側頭葉（海馬・海馬傍回）・視床・脳弓・乳頭体',
+                overview: '数分前の会話や新しい出来事を覚えられない（前向性健忘）。手続き記憶（体で覚える技能）は比較的保たれることが多い。',
+                bedsideChecks: [
+                  { text: '数分前に話した内容や昼食のメニューを、ヒントを出しても思い出せないか', hint: '再認でも正答できない場合は記銘・保持障害が強い' },
+                  { text: '同じ質問を短時間に何度も繰り返すか', hint: '日常場面での前向性健忘のサイン' },
+                  { text: '病棟の道順や車椅子操作など、反復した動作手順は覚えられるか', hint: '手続き記憶の残存を確認（訓練戦略の鍵）' }
+                ],
+                standardizedTests: [
+                  { name: 'WMS-R（ウエクスラー記憶検査）', detail: '一般的記憶・言語性／視覚性記憶・遅延再生を詳細に評価' },
+                  { name: 'RBMT（リバーミード行動記憶検査）', detail: '日常記憶のスクリーニングと経時的変化の追跡' }
+                ],
+                differentials: 'せん妄・注意障害による記銘不全（話を聞いていない）、アルツハイマー型認知症の併存と鑑別。',
+                trainings: [
+                  {
+                    name: 'エラーレス学習（Errorless Learning：誤りなし学習）',
+                    type: '学習原理・機能訓練',
+                    evidence: 'INCOG 2.0 Level A / Practice Guideline',
+                    citation: 'Velikonja et al., 2023; Cicerone et al., 2019 (Wilson et al.)',
+                    steps: '推測させず最初から正しい答え・手順を提示して反復させる。重度記憶障害では誤答そのものが潜在記憶に定着してしまうため、誤りを防ぐ設計が極めて有効。'
+                  },
+                  {
+                    name: '間隔伸長法（Spaced Retrieval：SR法）',
+                    type: '直接・定着訓練',
+                    evidence: 'INCOG 2.0 Level A',
+                    citation: 'Velikonja et al., 2023',
+                    steps: '必要な情報（例：ナースコールの場所、スタッフ名）を正しい想起に成功するたびに想起間隔を「15秒→30秒→1分→2分→4分…」と倍増させて定着を図る。'
+                  },
+                  {
+                    name: '直接適用型の環境調整・外部代償（貼り紙・チェック表）',
+                    type: '環境調整',
+                    evidence: 'Practice Guideline / INCOG 2.0 Level A',
+                    citation: 'Cicerone et al., 2019; Velikonja et al., 2023',
+                    steps: '重度例では汎用的なノート習得が難しいため、特定活動に直結した環境補助（トイレ案内表示、服薬カレンダー、1日ボード）を生活空間に直接配置する。'
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+
+      posterior: {
+        id: 'posterior',
+        name: '後方領域',
+        shortLabel: '後方？',
+        anatomy: '頭頂葉・側頭葉・後頭葉および頭頂-前頭・背側/腹側視覚路ネットワーク',
+        theme: 'teal',
+        categories: [
+          {
+            id: 'apraxia',
+            name: '失行',
+            en: 'Apraxia',
+            lesion: '左頭頂葉（下頭頂小葉・縁上回）・左頭頂-前頭ネットワーク（着衣・構成は右頭頂葉も多い）',
+            summary: '麻痺や理解障害がないのに、道具の使い方が分からない、ジェスチャーを真似できない、服を着られない',
+            subtypes: [
+              {
+                id: 'apraxia-ideational',
+                name: '観念失行',
+                en: 'Ideational Apraxia',
+                lesion: '左頭頂葉後部（縁上回・角回）・左側頭頭頂接合部',
+                overview: '実際の道具の使用や、複数の道具を組み合わせた系列動作の「概念・手順」が障害される。ADLへの影響が極めて大きい。',
+                bedsideChecks: [
+                  { text: '実際の道具の使用を確認：歯ブラシ・櫛・ハサミ等を渡しても用途に反する扱いをするか（例：歯ブラシで髪をとかす、ハサミの持ち方を誤る）', hint: '実物道具での誤用（Content error）が中核所見' },
+                  { text: '複数道具の系列動作（封筒に手紙を入れて切手を貼る、お茶を淹れる）で順序錯誤・省略・道具の取り違えが生じるか', hint: '単一道具より複数工程で顕著になりやすい' },
+                  { text: '道具の名称や用途を口頭で質問すると答えられるか（または道具の選択ができるか）', hint: '物体失認（見て何か分からない）との鑑別' }
+                ],
+                standardizedTests: [
+                  { name: 'SPTA（標準高次動作性検査）', detail: '「物品の使用」「複数の物品の使用（系列動作）」下位項目で観念失行を客観評価' },
+                  { name: 'De Renzi 物品使用検査 / ADL観察評価', detail: '実際の食事・整容・更衣場面での道具操作エラーを質的分析' }
+                ],
+                differentials: '運動麻痺・失調、聴理解障害（失語症）、視覚性物体失認（道具が何か認識できない）、重度認知症と鑑別する。',
+                trainings: [
+                  {
+                    name: '戦略訓練（Strategy Training：Donkervoortプロトコル）',
+                    type: '代償・ADL戦略訓練',
+                    evidence: 'RCT有効（High Quality） / Practice Guideline',
+                    citation: 'Donkervoort et al., 2001 (RCT); Cicerone et al., 2019; Strokengine',
+                    steps: '実際のADL課題を用い、「開始（Initiation）→ 実行（Execution）→ 制御・修正（Control）」のどこで躓くかを評価。言語指示・写真手順カード・身体的ガイドなどの代償戦略を系統的に導入し、ADL自立度を向上させる。'
+                  },
+                  {
+                    name: '探索的・直接的ADL訓練（Direct ADL / Exploration Training）',
+                    type: '実物・機能訓練',
+                    evidence: 'Clinical Trial Evidence',
+                    citation: 'Goldenberg & Hagmann, 1998; Goldenberg et al., 2001',
+                    steps: '机上のパントマイム練習ではなく、実際の道具・実際の生活環境（洗面台・食卓）で、エラーレスに全工程を反復練習する（訓練した特定ADLでの改善効果が高い）。'
+                  },
+                  {
+                    name: '環境調整（道具の整理・不要物品の除去・1工程ずつ提示）',
+                    type: '環境調整・家族指導',
+                    evidence: 'Clinical Guideline',
+                    citation: 'Donkervoort et al., 2001; 脳卒中リハ臨床指針',
+                    steps: '食卓や洗面台に不要な道具を置かない（誤用防止）。使う順番に左から並べる、または1つずつ手渡すことで選択・系列エラーを減らす。'
+                  }
+                ]
+              },
+              {
+                id: 'apraxia-ideomotor',
+                name: '観念運動失行',
+                en: 'Ideomotor Apraxia',
+                lesion: '左頭頂葉（縁上回）・弓状束・左運動前野',
+                overview: '「バイバイ」「敬礼」「歯を磨く真似」などの単一動作やジェスチャーが、口頭命令や模倣で拙劣になる。実際の道具を持つと改善しやすい（自動-意図解離）。',
+                bedsideChecks: [
+                  { text: '口頭命令でのジェスチャー（バイバイ、敬礼、おいで）や道具使用のパントマイム（歯を磨く真似）がぎこちない・空間配置がずれるか', hint: '身体部位を道具の代わりにする（Body-part-as-object：指を歯ブラシに見立てる）所見に注意' },
+                  { text: '検者の動作を「模倣」させても、手や指の形・動きの軌跡が正確に再現できないか', hint: '聴理解障害を除外するため必ず模倣も確認' },
+                  { text: '同じ動作を「実際の道具」を持たせて行うとスムーズにできるか（自動-意図解離）', hint: '実物で改善しやすい点が観念失行との鑑別ポイント' }
+                ],
+                standardizedTests: [
+                  { name: 'SPTA（標準高次動作性検査）', detail: '「習慣動作（言語命令・模倣）」「無意味動作の模倣」「物品使用のパントマイム」を評価' },
+                  { name: 'TULIA（Test of Upper Limb Apraxia）', detail: '模倣・パントマイム（無意味・他動的・自動的）を標準化採点' }
+                ],
+                differentials: '失語症による指示理解低下（模倣でも誤るか確認）、麻痺・失調、観念失行（実物道具でも誤用する）と鑑別。',
+                trainings: [
+                  {
+                    name: 'ジェスチャー訓練（Gesture Training：Smaniaプロトコル）',
+                    type: '直接・段階的手がかり訓練',
+                    evidence: 'RCT有効 / Systematic Review',
+                    citation: 'Smania et al., 2006 (RCT); PMC11805599 (2025 Review)',
+                    steps: '①実物道具を使って動作 → ②道具の絵を見てパントマイム → ③絵なしで口頭命令パントマイム、のように他動的・自動的・無意味ジェスチャーを3段階で手がかりをフェイディングしながら訓練する。'
+                  },
+                  {
+                    name: '実物文脈の活用（Contextual Cueing）とエラーレス誘導',
+                    type: '代償・環境調整',
+                    evidence: 'Clinical Evidence',
+                    citation: 'Donkervoort et al., 2001; Smania et al., 2006',
+                    steps: '口頭指示だけで動かそうとせず、実際の道具を手渡し、日常の自然な文脈の中で自動的運動を引き出す。必要に応じて軽微な徒手誘導（Tactile cue）を用いる。'
+                  }
+                ]
+              },
+              {
+                id: 'apraxia-limb-kinetic',
+                name: '肢節運動失行',
+                en: 'Limb-Kinetic Apraxia',
+                lesion: '中心前回（一次運動野）・運動前野（対側手指に限定）',
+                overview: '一側の上肢・手指の巧緻性・独立した指の動きが失われ、ボタン留めや硬貨つまみが不器用になる。自動-意図解離は乏しい。',
+                bedsideChecks: [
+                  { text: '麻痺が軽度〜ないにもかかわらず、硬貨をつまむ・ボタンを留める・指を1本ずつ動かす動作が極めて不器用か', hint: '病巣と対側の手指に限局する点が特徴' },
+                  { text: '実物道具を使っても、模倣しても、同様に巧緻動作が拙劣か', hint: '観念運動失行のような自動-意図解離がみられない' }
+                ],
+                standardizedTests: [
+                  { name: 'SPTA（手指の巧緻・模倣下位項目）', detail: '左右差と巧緻運動の破綻を評価' },
+                  { name: 'ペグボード検査（9-Hole Peg Test）・コイン回転課題（Coin Rotation Task）', detail: '手指の独立運動と巧緻性を定量化' }
+                ],
+                differentials: '軽度の錐体路徴候（巧緻運動障害）、深部感覚障害、小脳失調との鑑別が極めて重要。',
+                trainings: [
+                  {
+                    name: '課題指向型巧緻訓練（Task-Specific Dexterity Training）',
+                    type: '直接・反復訓練',
+                    evidence: 'Clinical Consensus',
+                    citation: '脳卒中治療ガイドライン（上肢機能リハ準拠）',
+                    steps: '日常で必要な具体的な手指課題（ボタン、ファスナー、箸・スプーン操作）を反復練習する。'
+                  },
+                  {
+                    name: '自助具・衣服の工夫による代償',
+                    type: '環境調整・代償',
+                    evidence: 'Clinical Consensus',
+                    citation: 'Donkervoort et al., 2001（ADL代償原則）',
+                    steps: 'マジックテープ留め、太柄スプーン、ループ付きファスナーなど手指の巧緻負荷を下げる自助具を導入する。'
+                  }
+                ]
+              },
+              {
+                id: 'apraxia-constructional',
+                name: '構成失行（構成障害）',
+                en: 'Constructional Apraxia',
+                lesion: '右頭頂葉（空間配置の崩れ）または左頭頂葉（細部・計画の簡略化）',
+                overview: '図形の模写、積み木の組み立て、パズルなど、部分を空間的に統合して全体を構成する能力が障害される。',
+                bedsideChecks: [
+                  { text: '立方体模写や時計描画（CDT）で、パーツの空間的配置・遠近感・対称性が崩れるか', hint: '右半球損傷は全体構造の崩壊、左半球損傷は単純化・角度の誤りが多い' },
+                  { text: 'ベッドメイキング、テーブルセッティング、荷物のパッキングが空間的に整わないか', hint: '日常の空間構成場面を確認' }
+                ],
+                standardizedTests: [
+                  { name: 'Rey-Osterrieth複雑図形検査（ROCF）模写', detail: '構成の正確性と描画方略（全体からか部分からか）を評価' },
+                  { name: 'WAIS-IV（積み木模様）・コース立方体組み合わせテスト', detail: '視空間構成能力を標準化評価' },
+                  { name: 'VPTA（視空間認知・構成下位項目）', detail: '他の視知覚障害と併せて評価' }
+                ],
+                differentials: '半側空間無視（片側のみ欠落する）、視覚失認、遂行機能障害（計画の破綻）と区別する。',
+                trainings: [
+                  {
+                    name: '視覚的手がかり（枠線・グリッド・色分け）を用いた段階的構成訓練',
+                    type: '代償・視空間訓練',
+                    evidence: 'Practice Guideline / Clinical Evidence',
+                    citation: 'Cicerone et al., 2019',
+                    steps: '基準線や色付きマーカーで空間のアンカー（起点）を示し、全体を言語化しながら組み立てる訓練から、徐々に手がかりを減らす。'
+                  },
+                  {
+                    name: '生活空間のテンプレート化（配置ガイド）',
+                    type: '環境調整',
+                    evidence: 'Clinical Consensus',
+                    citation: 'Cicerone et al., 2019（機能的代償原則）',
+                    steps: '配膳マットに皿の位置を描いておく、収納棚に写真ラベルを貼るなど、空間配置の判断負荷を減らす。'
+                  }
+                ]
+              },
+              {
+                id: 'apraxia-dressing',
+                name: '着衣失行',
+                en: 'Dressing Apraxia',
+                lesion: '右頭頂葉・右頭頂後頭葉（半側空間無視や身体失認を合併しやすい）',
+                overview: '衣服の前後・表裏・上下を把握できず、自分の身体と衣服の空間的位置関係を合わせられない。',
+                bedsideChecks: [
+                  { text: 'シャツの前後・表裏を間違える、袖口を探せず服を何度もひっくり返すか', hint: '衣服の空間構造と身体図式の統合障害' },
+                  { text: '片側の袖を通し忘れる（左半側空間無視の合併）がないか確認したか', hint: '左無視の併存が非常に多い' }
+                ],
+                standardizedTests: [
+                  { name: 'SPTA（着衣動作評価）・FIM更衣項目観察', detail: '衣服の定位・順序・左右の偏りを観察記録' },
+                  { name: 'BIT（行動性無視検査）・身体失認評価', detail: '背景にある半側空間無視や視空間障害を併せて評価' }
+                ],
+                differentials: '片麻痺に伴う物理的な更衣困難、観念失行（衣服の用途自体が分からない）、左半側空間無視単独による左袖の見落としと鑑別。',
+                trainings: [
+                  {
+                    name: '衣服への視覚的目印（カラーテープ・タグ強調）と手順の固定化',
+                    type: '環境調整・代償',
+                    evidence: 'Clinical Consensus / Strategy Principles',
+                    citation: 'Donkervoort et al., 2001; Cicerone et al., 2019',
+                    steps: '襟の後ろや右袖口に目立つ色テープ・目印を付け、毎回同じ向きで膝の上に置いてから着るルーチンを確立する。'
+                  },
+                  {
+                    name: '言語化ガイド（Self-Verbalization）＋全身鏡フィードバック',
+                    type: '代償・認知戦略',
+                    evidence: 'Clinical Consensus',
+                    citation: 'Cicerone et al., 2019',
+                    steps: '「まずタグを確認→麻痺側の腕を通す→頭を通す」と手順を声に出しながら、鏡で左右のズレを確認する習慣をつける。'
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'agnosia',
+            name: '失認',
+            en: 'Agnosia',
+            lesion: '後頭-側頭葉（腹側視覚路）・右頭頂葉・両側側頭葉',
+            summary: '見えているのに何か分からない、家族の顔が判別できない、麻痺があるのに「動かせる」と言う',
+            subtypes: [
+              {
+                id: 'agnosia-visual',
+                name: '視覚性物体失認',
+                en: 'Visual Object Agnosia',
+                lesion: '両側または左後頭-側頭葉（腹側視覚路：紡錘状回・舌状回）',
+                overview: '視力・視野が保たれているのに、視覚だけでは物品が何か認識できない。触覚（手で触る）や聴覚（音を聞く）では即座に分かる。',
+                bedsideChecks: [
+                  { text: '目の前の日用品（鍵・時計・スプーン）を見て何か答えられず、用途も示せないか', hint: '単なる呼称障害（失語）なら用途のジェスチャーはできる' },
+                  { text: '同じ物品を「手で触らせる」または「音を聞かせる（鍵のジャラジャラ音）」と即座に分かるか', hint: '他モダリティでの即時認識が視覚失認の決定的所見' },
+                  { text: '単純な図形の模写やマッチングができるか（統覚型 vs 連合型の鑑別）', hint: '模写不可＝統覚型、模写可能だが意味不明＝連合型' }
+                ],
+                standardizedTests: [
+                  { name: 'VPTA（標準高次視知覚検査）', detail: '基礎的視知覚・物体認知・画像認知・色彩認知を包括的に評価' },
+                  { name: '呼称課題（視覚提示 vs 触覚提示の比較）', detail: 'モダリティ特異性を確認' }
+                ],
+                differentials: '低視力・白内障・同名半盲などの末梢/一次視覚障害、健忘失語（見れば何の道具か分かるが名前だけ出ない）と鑑別。',
+                trainings: [
+                  {
+                    name: '多感覚代償戦略（触覚・聴覚・言語的手がかりの活用）',
+                    type: '代償戦略',
+                    evidence: 'Practice Guideline / Clinical Consensus',
+                    citation: 'Cicerone et al., 2019',
+                    steps: '視覚だけに頼らず「まず触って確かめる」「定位置に置く」「色・形・ラベルで特徴を言語化する」代償行動を日常ADLに組み込む。'
+                  },
+                  {
+                    name: '環境調整（コントラスト強調・定位置管理・文字/音声ラベル）',
+                    type: '環境調整',
+                    evidence: 'Clinical Consensus',
+                    citation: 'Cicerone et al., 2019',
+                    steps: '背景と物品のコントラストを高くする（白い皿に濃い色の食材、無地のテーブルクロス）、生活必需品の置き場所を完全に固定する。'
+                  }
+                ]
+              },
+              {
+                id: 'agnosia-prosopagnosia',
+                name: '相貌失認',
+                en: 'Prosopagnosia',
+                lesion: '右（または両側）紡錘状回顔領域（FFA）・後頭葉下面',
+                overview: '家族や親しい知人、有名人の顔を視覚的に見分けられない。声や服装・髪型などの特徴からは即座に誰か分かる。',
+                bedsideChecks: [
+                  { text: '家族や担当スタッフの顔を見ただけでは誰か分からず、声や名前を聞いて初めて気づくか', hint: '視覚以外の情報での即時同定を確認' },
+                  { text: '鏡に映った自分の顔や、写真の中の知人・有名人を判別できるか', hint: '表情の読み取りは保たれる場合もある' }
+                ],
+                standardizedTests: [
+                  { name: 'VPTA-FFT ver.2（標準高次視知覚検査 熟知相貌検査第2版）', detail: '日本高次脳機能障害学会標準。有名人相貌の認知・同定を評価' },
+                  { name: '未知相貌弁別課題（Benton Facial Recognition Test等）', detail: '顔形態の知覚弁別レベルを確認' }
+                ],
+                differentials: '全般的な視覚性物体失認、視力低下、重度記憶障害と鑑別する。',
+                trainings: [
+                  {
+                    name: '非相貌手がかり（声・眼鏡・髪型・特徴的パーツ）による代償訓練',
+                    type: '代償戦略',
+                    evidence: 'Systematic Review / Clinical Evidence',
+                    citation: 'Bate & Bennetts, 2014 (Prosopagnosia Rehabilitation Review)',
+                    steps: '声・話し方・メガネ・名札・服装などの特徴と名前を結びつけて覚える言語化戦略を訓練する。'
+                  },
+                  {
+                    name: '周囲への開示と挨拶ルール（パートナー環境調整）',
+                    type: '環境調整・家族指導',
+                    evidence: 'Clinical Consensus',
+                    citation: 'Bate & Bennetts, 2014',
+                    steps: '家族・スタッフ・職場に「話しかける際に『〇〇です』と最初に名乗ってもらう」よう協力を依頼し、社会的孤立や誤解を防ぐ。'
+                  }
+                ]
+              },
+              {
+                id: 'agnosia-anosognosia',
+                name: '病態失認（アノソグノジア）',
+                en: 'Anosognosia (for Hemiplegia / Deficits)',
+                lesion: '右頭頂葉・右島皮質・右前頭-頭頂ネットワーク',
+                overview: '重度の片麻痺や視野障害があるにもかかわらず、「動かせる」「問題なく歩ける」と障害を認識できない。転倒リスクが極めて高い。',
+                bedsideChecks: [
+                  { text: '「手足に困っていることはありますか？」と尋ねた際、麻痺を全く訴えない、または「少し疲れているだけ」と過小評価するか', hint: '言語的否認の程度を確認' },
+                  { text: '麻痺側の腕を挙げてみるよう促しても動かないのに「動かした」と言う、または無断離床・転倒リスク行動があるか', hint: '安全管理上最優先の評価項目' }
+                ],
+                standardizedTests: [
+                  { name: 'Bisiach 病態失認尺度（0〜3点）', detail: '自発的言及から実演後の認識まで4段階で重症度評価' },
+                  { name: 'CBS（Catherine Bergego Scale：自己評価 vs 観察評価の差）', detail: '半側空間無視に対する病識乖離を定量化' }
+                ],
+                differentials: '心理的否認（防衛機制）、失語症による表現困難、せん妄と鑑別する。',
+                trainings: [
+                  {
+                    name: '安全な予測–体験フィードバックと鏡・動画活用',
+                    type: 'メタ認知・感覚フィードバック',
+                    evidence: 'Clinical Evidence / INCOG 2.0 Principles',
+                    citation: 'Besharati et al.; Jeffay et al., 2023',
+                    steps: '口頭で強く論破せず（反発を招く）、安全な環境で「両手でトレイを持つ」などの具体課題を行い、実際に起きた結果と鏡・動画フィードバックから穏やかに気づきを促す。'
+                  },
+                  {
+                    name: '転倒予防の環境管理とスタッフ・家族の統一対応',
+                    type: '安全・環境調整',
+                    evidence: 'Clinical Standard',
+                    citation: '脳卒中リハ安全管理指針',
+                    steps: 'センサーマット・ベッド配置・ナースコール習慣化など物理的安全対策を最優先し、急性期〜亜急性期の自然軽快も視野にチームで一貫した声かけを行う。'
+                  }
+                ]
+              },
+              {
+                id: 'agnosia-auditory',
+                name: '聴覚失認・環境音失認',
+                en: 'Auditory Agnosia / Environmental Sound Agnosia',
+                lesion: '両側（または右側優位）側頭葉聴覚連合野',
+                overview: '純音聴力検査は正常に近いのに、救急車のサイレン、犬の鳴き声、電話の着信音などの環境音や音楽が何の音か分からない。',
+                bedsideChecks: [
+                  { text: '音が聞こえていることは分かるのに、何の音（チャイム、水音、拍手）か答えられないか', hint: '視覚的に音源を見せると即座に理解できる' },
+                  { text: '話し言葉の理解（純粋語聾）や音楽の認知（失音楽）の障害を合併しているか', hint: '言語音・環境音・音楽の解離を確認' }
+                ],
+                standardizedTests: [
+                  { name: '純音聴力検査（末梢難聴の除外）＋環境音認知検査', detail: '聴力閾値を確認した上で、環境音と絵カードのマッチングを実施' },
+                  { name: 'SLTA（聴理解・復唱・読解の比較）', detail: '聴覚提示のみ低下し、読解が保たれるか（純粋語聾）を確認' }
+                ],
+                differentials: '感音性難聴（末梢聴力低下）、ウェルニッケ失語（読解・書字も含め言語全般が障害される）と鑑別。',
+                trainings: [
+                  {
+                    name: '視覚・振動による代替アラート導入（安全確保）',
+                    type: '環境調整・代償',
+                    evidence: 'Clinical Consensus',
+                    citation: 'Cicerone et al., 2019（感覚代償原則）',
+                    steps: 'インターホンや火災報知器・電話の着信を光フラッシュや振動（スマートウォッチ等）に変換し、視覚情報を優先する環境を整える。'
+                  },
+                  {
+                    name: '視覚-聴覚ペアリング訓練（音源の同定練習）',
+                    type: '直接・知覚訓練',
+                    evidence: 'Case Series / Clinical Option',
+                    citation: '高次脳機能障害リハ臨床報告',
+                    steps: '生活で重要な危険音・合図音に絞り、動画・写真と音を同時に提示しながら弁別練習を行う。'
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'posterior-language',
+            name: '後方失語（理解・喚語・復唱）',
+            en: 'Posterior Aphasia (Fluent / Anomic / Conduction)',
+            lesion: '左上側頭回後部（ウェルニッケ野）・左縁上回・角回・側頭葉下部',
+            summary: '流暢に話すが内容が噛み合わない・聴理解が悪い、物の名前が出てこない、言い間違い（錯語）や復唱障害がある',
+            subtypes: [
+              {
+                id: 'lang-wernicke',
+                name: 'ウェルニッケ失語（感覚性・流暢性失語）',
+                en: 'Wernicke Aphasia',
+                lesion: '左上側頭回後部（ウェルニッケ野）',
+                overview: '発話は流暢で量も多いが、語性・音韻性錯語や新造語が多く意味が通りにくい。聴理解・復唱・読解も著しく障害され、発話の自己モニタリング低下を伴いやすい。',
+                bedsideChecks: [
+                  { text: '話し方は滑らかだが、言い間違い（錯語）や意味不明な語（ジャルゴン）が混じるか', hint: '流暢性だが情報伝達量が低い（空虚な発話）' },
+                  { text: '単語や簡単な口頭指示の理解が低下しているか（ジェスチャーなしの口頭のみで確認）', hint: '普段は状況や表情から推測しているため、文脈を外して確認' },
+                  { text: '自分の言い間違いに気づかずに話し続けてしまうか', hint: '聴覚フィードバック・自己モニタリング低下を確認' }
+                ],
+                standardizedTests: [
+                  { name: 'SLTA（標準失語症検査）', detail: '「聴く（単語・短文・口頭命令）」「読む」の低下と錯語タイプを評価' },
+                  { name: 'TLPA（失語症語彙検査）', detail: '聴覚的語彙理解・意味処理の詳細な障害部位を分析' }
+                ],
+                differentials: 'せん妄・統合失調症の滅裂思考（錯語の有無と神経学的局在で鑑別）、純粋語聾（読解・書字は正常）と鑑別。',
+                trainings: [
+                  {
+                    name: '聴覚的理解訓練・意味処理アプローチ（Semantic Therapy）',
+                    type: '直接訓練',
+                    evidence: 'Cochrane Review / Practice Standard',
+                    citation: 'Brady et al., 2016 (Cochrane); Cicerone et al., 2019',
+                    steps: '単語-絵マッチング、カテゴリー分類、意味的弁別課題などを通じ、聴覚的語彙・意味ネットワークへのアクセスを再構築する。'
+                  },
+                  {
+                    name: '多モダリティ伝達とコミュニケーションパートナー訓練（SCA等）',
+                    type: '代償・環境調整',
+                    evidence: 'Practice Standard / Clinical Guideline',
+                    citation: 'Cicerone et al., 2019; Brady et al., 2016',
+                    steps: '家族・スタッフに対し、短く具体的な文で話す、キーワードを漢字や絵で書き示す、話題転換を明示する、本人の意図を確認（Verification）する技法を指導する。'
+                  }
+                ]
+              },
+              {
+                id: 'lang-anomic',
+                name: '健忘失語（喚語障害主体）',
+                en: 'Anomic Aphasia',
+                lesion: '左側頭葉中部〜下部・角回（様々な失語の回復過程でも呈する）',
+                overview: '聴理解と復唱は良好だが、物品や概念の名称が出てこない（喚語困難）。迂言（「あれ、時間をみるやつ」）が増える。',
+                bedsideChecks: [
+                  { text: '日常物品の呼称で言葉が詰まり、「あれ」「それ」や用途説明（迂言）で代用するか', hint: '語頭音ヒントで改善するか確認' },
+                  { text: '聴理解・復唱・音読は概ね保たれているか', hint: '喚語困難が突出している点を確認' }
+                ],
+                standardizedTests: [
+                  { name: 'SLTA（呼称・語列挙）', detail: '呼称正答率とヒント効果（語頭音 vs 意味）を確認' },
+                  { name: 'TLPA（呼称検査200語）', detail: '高頻度語／低頻度語・カテゴリー別の喚語障害を精密評価' }
+                ],
+                differentials: '加齢に伴う軽度の固有名詞想起低下、意味性認知症（語の意味自体が失われる）と鑑別。',
+                trainings: [
+                  {
+                    name: 'SFA（Semantic Feature Analysis：意味特徴分析）',
+                    type: '直接・語彙検索訓練',
+                    evidence: 'メタ解析・系統的レビュー有効 / Practice Standard',
+                    citation: 'Quique et al., 2019 (Meta-analysis); Boyle, 2001; Python et al., 2025',
+                    steps: '目標語に対して「カテゴリー・用途・動作・特徴・場所・連想」の6側面を構造化チャートで言語化し、意味ネットワークを活性化して呼称精度と自己手がかり能力を高める。'
+                  },
+                  {
+                    name: 'PCA（Phonological Components Analysis：音韻成分分析）',
+                    type: '直接・音韻検索訓練',
+                    evidence: '系統的レビュー有効',
+                    citation: 'Leonard et al.; Simic et al., 2021; Masson-Trottier et al., 2024',
+                    steps: '目標語の「最初の音・最後の音・拍数（モーラ数）・韻・関連語」を自己生成させ、音韻出力辞書へのアクセスを促進する。音韻性エラーが多い症例に好適。'
+                  }
+                ]
+              },
+              {
+                id: 'lang-conduction',
+                name: '伝導失語（復唱・音韻性錯語主体）',
+                en: 'Conduction Aphasia',
+                lesion: '左縁上回・弓状束（上縦束）',
+                overview: '聴理解は良好だが復唱が著しく障害され、音韻性錯語（例：めがね→めだね）とそれに対する頻繁な自己修正（接近行動）がみられる。',
+                bedsideChecks: [
+                  { text: '短い単語や文の復唱で音の入れ替え・置換（音韻性錯語）が頻発するか', hint: '理解は良いのに復唱が極端に悪い解離を確認' },
+                  { text: '言い間違えた際に自分で気づき、何度も言い直そうとする（接近行動）か', hint: '自己モニタリングは保たれている点がウェルニッケ失語と異なる' }
+                ],
+                standardizedTests: [
+                  { name: 'SLTA（単語・短文の復唱、呼称、音読）', detail: '復唱の突出した低下と音韻性錯語の頻度を評価' },
+                  { name: 'WAB失語症検査', detail: '流暢性・理解良好、復唱低下のプロフィールを確認' }
+                ],
+                differentials: '発語失行（音の歪み・構音探索が主体）やブローカ失語（非流暢）と鑑別する。',
+                trainings: [
+                  {
+                    name: '音韻処理・PCA訓練＋文字（仮名）手がかり活用',
+                    type: '直接・音韻訓練',
+                    evidence: 'Clinical Evidence / Practice Guideline',
+                    citation: 'Cicerone et al., 2019; Brady et al., 2016',
+                    steps: '音韻分解・抽出・モーラ意識化を練習し、保たれている仮名文字の視覚提示を手がかりにして音韻出力の安定化を図る。'
+                  },
+                  {
+                    name: '復唱・音韻ワーキングメモリ段階訓練',
+                    type: '直接訓練',
+                    evidence: 'Clinical Evidence',
+                    citation: 'Brady et al., 2016',
+                    steps: '短い高頻度語から徐々に音節数・文長を伸ばし、復唱の遅延時間やチャンク化戦略を組み合わせて音韻保持力を強化する。'
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'neglect',
+            name: '半側空間無視（USN）',
+            en: 'Unilateral Spatial Neglect',
+            lesion: '右頭頂葉（下頭頂小葉）・側頭頭頂接合部（TPJ）・上縦束（SLF）・前頭眼野ネットワーク',
+            summary: '左側（病巣対側）の食事を残す、左の壁にぶつかる、左側の文字を読み飛ばす',
+            subtypes: [
+              {
+                id: 'usn-extrapersonal',
+                name: '身体外空間の視覚性無視',
+                en: 'Extrapersonal Visual Neglect',
+                lesion: '右下頭頂小葉・右側頭頭頂接合部・上縦束',
+                overview: '机上や歩行空間など身体外の対側（多くは左側）にある刺激を見落とし、食事の食べ残し、読字の行頭飛ばし、車椅子衝突が生じる。',
+                bedsideChecks: [
+                  { text: '食事でトレイの左側のおかずを残す、または車椅子・歩行時に左の壁やドア枠にぶつかるか', hint: '日常ADLでの観察（机上検査が正常でも生じうる）' },
+                  { text: '線分二等分（右へ偏位）、線分抹消・星印抹消で左側の見落としがあるか', hint: '令和5年版診断基準ガイドラインの代表的評価法' },
+                  { text: '新聞や文章の音読で、行の左側（縦書きなら後半／横書きなら行頭）を読み飛ばすか', hint: '「無視性失読」の有無を確認' }
+                ],
+                standardizedTests: [
+                  { name: 'BIT（行動性無視検査 日本版）', detail: '通常検査6項目（抹消・二等分・模写等）＋行動検査9項目（食事・時計・電話等）で総合評価' },
+                  { name: 'CBS（Catherine Bergego Scale）', detail: '日常ADL10項目での無視行動を観察評価＋自己評価との差で病識も評価' }
+                ],
+                differentials: '同名半盲（視野欠損そのものは自覚があり頭を回して代償できるが、USNは左へ注意を向けること自体が困難）。両者の合併も多い。',
+                trainings: [
+                  {
+                    name: '視覚走査訓練（Visual Scanning Training: VST）',
+                    type: 'トップダウン直接訓練',
+                    evidence: 'Practice Standard / 脳卒中ガイドライン推奨',
+                    citation: 'Cicerone et al., 2019 (Practice Standard); Longley et al., 2021 (Cochrane)',
+                    steps: '左端に赤い基準線（アンカー）を引き、「左端から右へ順に探す」走査方略を読字・机上課題・ADL場面で反復訓練する。※単独の単純コンピュータ課題のみは非推奨。'
+                  },
+                  {
+                    name: 'プリズム適応療法（Prism Adaptation: PA）',
+                    type: 'ボトムアップ神経再編成',
+                    evidence: '脳卒中ガイドライン推奨度B / Cochraneレビュー対象',
+                    citation: 'Rossetti et al.; Longley et al., 2021 (Cochrane); 脳卒中治療ガイドライン',
+                    steps: '視野を右へ約10度偏位させるプリズム眼鏡を装着し、ターゲットへのリーチングを反復した後、眼鏡を外すことで生じる左方向への空間表象シフト（After-effect）を利用する。'
+                  },
+                  {
+                    name: '左手（麻痺側）賦活訓練・体幹回旋訓練の併用',
+                    type: '身体・感覚運動アプローチ',
+                    evidence: 'Practice Guideline',
+                    citation: 'Cicerone et al., 2019 (Practice Guideline)',
+                    steps: '視覚走査訓練に、左空間内での左手・左指の能動運動（Forced Limb Activation）や左への体幹回旋を組み合わせ、右半球の空間注意ネットワークを賦活する。'
+                  }
+                ]
+              },
+              {
+                id: 'usn-personal',
+                name: '身体空間無視・表象性無視',
+                en: 'Personal & Representational Neglect',
+                lesion: '右頭頂葉（上頭頂小葉・頭頂間溝周辺）',
+                overview: '自分の左半身（整容・更衣・髭剃り・麻痺側管理）を無視する（身体空間無視）、または頭の中の記憶イメージの左側を思い浮かべられない（表象性無視）。',
+                bedsideChecks: [
+                  { text: '洗顔・髭剃り・化粧・更衣で、顔や体の左側だけをやり残すか', hint: '身体空間無視（Personal neglect）の典型サイン' },
+                  { text: '車椅子移乗時などに左腕や左足がぶら下がって挟まりそうになっても気づかないか', hint: '麻痺側上肢の保護・管理忘れ（安全上の重要リスク）' },
+                  { text: '自宅の間取りや日本の地図を頭の中で思い浮かべて説明させると、左側が抜け落ちるか', hint: '表象性無視（Representational neglect）の確認' }
+                ],
+                standardizedTests: [
+                  { name: 'CBS（整容・更衣・身体部位への注意項目）', detail: '身体空間無視のADL影響を評価' },
+                  { name: 'Comb and Razor Test（櫛・カミソリ検査） / Fluff Test', detail: '顔面・身体左右の探索比率を定量評価' }
+                ],
+                differentials: '着衣失行、重度の表在・深部感覚障害、半身身体失認（Somatoparaphrenia）と鑑別。',
+                trainings: [
+                  {
+                    name: '鏡フィードバックを用いた整容・更衣の身体探索訓練',
+                    type: '身体認識・代償訓練',
+                    evidence: 'Practice Guideline / Clinical Evidence',
+                    citation: 'Cicerone et al., 2019; Longley et al., 2021',
+                    steps: '正面の鏡で左右対称を確認しながら、健側手で麻痺側（左側）の顔・腕に触れて位置を意識化するルーチンを整容・移乗前に組み込む。'
+                  },
+                  {
+                    name: '麻痺側への感覚刺激・ミラーセラピーの併用',
+                    type: '感覚運動・ボトムアップ',
+                    evidence: 'RCT Evidence / Practice Guideline',
+                    citation: 'Cicerone et al., 2019 (Mirror Therapy RCT)',
+                    steps: 'ミラーセラピーや左半身への触覚・振動刺激を用いて、身体図式と左空間への注意配分を同時に促進する。'
+                  }
+                ]
+              },
+              {
+                id: 'usn-extinction',
+                name: '消去現象・方向性注意低下（軽度USN）',
+                en: 'Extinction & Directional Hypokinesia',
+                lesion: '右頭頂葉・前頭-頭頂白質路・視床',
+                overview: '単独刺激なら左側にも気づくが、左右同時に刺激が入ると左側を見落とす（消去現象）。混雑した場所や複数人会話、運転評価等で顕在化する。',
+                bedsideChecks: [
+                  { text: '左右どちらか片側ずつの指の動き・触覚刺激は分かるが、左右「同時」に提示すると左側を見落とすか', hint: '視覚性・触覚性・聴覚性の両側同時刺激テスト（消去現象）' },
+                  { text: '静かな評価室ではBIT正常でも、病棟の廊下や人混みで左からの接近物に気づきにくいか', hint: '注意負荷増加時に顕在化する軽度・潜在性無視' }
+                ],
+                standardizedTests: [
+                  { name: '両側同時刺激検査（視覚・触覚・聴覚）', detail: '片側刺激の正答を確認した上で同時刺激の消去を確認' },
+                  { name: '高負荷視覚探索課題・CAT-R抹消課題（左右見落とし率比較）', detail: '時間圧・妨害刺激下での方向性注意の偏りを検出' }
+                ],
+                differentials: '全般性注意障害（左右ランダムに見落とす）や一次感覚障害と鑑別する。',
+                trainings: [
+                  {
+                    name: '高負荷・実生活環境でのスキャニング自動化訓練',
+                    type: '実用的走査訓練',
+                    evidence: 'Practice Standard (VST応用)',
+                    citation: 'Cicerone et al., 2019',
+                    steps: '人通りのある廊下・買い物・横断歩道模擬場面など複数刺激が競合する環境で、「動く前に必ず左をフルスキャンする」安全確認手順を自動化する。'
+                  },
+                  {
+                    name: '家族・本人への病識教育と環境設定（アプローチ側調整）',
+                    type: '教育・環境調整',
+                    evidence: 'Clinical Guideline',
+                    citation: 'Cicerone et al., 2019; 脳卒中治療ガイドライン',
+                    steps: '「麻痺ではなく注意の偏り」として本人・家族に説明。安全管理期は重要な物を健側寄りに置きつつ、リハビリ期は意図的に患側からの声かけ・アプローチを増やして探索を促す。'
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = 'hbf_clinical_nav_v1';
+    let deferredInstallPrompt = null;
+
+    let state = {
+      viewMode: 'navigator',
+      regionId: null,
+      categoryId: null,
+      subtypeId: null,
+      showTraining: false,
+      checkedFindings: {},
+      selectedTrainings: {},
+      confirmedSubtypes: {},
+      searchQuery: '',
+      catalogFilter: 'all',
+      drawerOpen: false
+    };
+
+    function loadSavedPlan() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state.checkedFindings = parsed.checkedFindings || {};
+          state.selectedTrainings = parsed.selectedTrainings || {};
+          state.confirmedSubtypes = parsed.confirmedSubtypes || {};
+        }
+      } catch (e) {}
+    }
+
+    function savePlan() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          checkedFindings: state.checkedFindings,
+          selectedTrainings: state.selectedTrainings,
+          confirmedSubtypes: state.confirmedSubtypes
+        }));
+      } catch (e) {}
+    }
+
+    function findSubtypeInfo(subtypeId) {
+      for (const key of Object.keys(CLINICAL_DATA)) {
+        const region = CLINICAL_DATA[key];
+        for (const cat of region.categories) {
+          for (const sub of cat.subtypes) {
+            if (sub.id === subtypeId) return { region, category: cat, subtype: sub };
+          }
+        }
+      }
+      return null;
+    }
+
+    function getActiveContext() {
+      const region = state.regionId ? CLINICAL_DATA[state.regionId] : null;
+      const category = region && state.categoryId ? region.categories.find(c => c.id === state.categoryId) : null;
+      const subtype = category && state.subtypeId ? category.subtypes.find(s => s.id === state.subtypeId) : null;
+      return { region, category, subtype };
+    }
+
+    function getPlanCount() {
+      const ids = new Set();
+      Object.keys(state.confirmedSubtypes).forEach(id => {
+        if (state.confirmedSubtypes[id] === 'positive') ids.add(id);
+      });
+      Object.keys(state.selectedTrainings).forEach(id => {
+        if ((state.selectedTrainings[id] || []).length > 0) ids.add(id);
+      });
+      return ids.size;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function scrollToElement(elId) {
+      const el = document.getElementById(elId);
+      if (el) {
+        setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+      }
+    }
+
+    function renderAll() {
+      renderHeaderControls();
+      if (state.viewMode === 'navigator') {
+        document.getElementById('view-navigator').classList.remove('hidden');
+        document.getElementById('view-catalog').classList.add('hidden');
+        renderStepIndicator();
+        renderRegionHighlight();
+        renderCategories();
+        renderSubtypes();
+        renderAssessment();
+        renderTraining();
+      } else {
+        document.getElementById('view-navigator').classList.add('hidden');
+        document.getElementById('view-catalog').classList.remove('hidden');
+        renderCatalog();
+      }
+      renderDrawer();
+    }
+
+    function renderHeaderControls() {
+      document.getElementById('tab-navigator').classList.toggle('active', state.viewMode === 'navigator');
+      document.getElementById('tab-catalog').classList.toggle('active', state.viewMode === 'catalog');
+      document.getElementById('plan-badge').textContent = String(getPlanCount());
+    }
+
+    function renderStepIndicator() {
+      const { region, category, subtype } = getActiveContext();
+      const crumbs = ['<strong style="color:var(--text);">ルート</strong>'];
+      if (region) {
+        crumbs.push(`<span>›</span><span class="crumb-pill ${region.theme === 'indigo' ? 'crumb-indigo' : 'crumb-teal'}">${region.name}</span>`);
+      }
+      if (category) crumbs.push(`<span>›</span><strong style="color:var(--text);">${category.name}</strong>`);
+      if (subtype) crumbs.push(`<span>›</span><strong style="color:var(--text);">${subtype.name}</strong>`);
+      if (subtype && state.showTraining) crumbs.push('<span>›</span><span class="crumb-pill crumb-amber">訓練立案</span>');
+      document.getElementById('breadcrumb-bar').innerHTML = crumbs.join('');
+
+      const currentStep = !region ? 1 : !category ? 2 : !subtype ? 3 : !state.showTraining ? 4 : 5;
+      const steps = [
+        { num: 1, label: '領域（前方/後方）' },
+        { num: 2, label: '大項目' },
+        { num: 3, label: '小項目' },
+        { num: 4, label: '検査・確認' },
+        { num: 5, label: '訓練立案' }
+      ];
+      document.getElementById('step-indicator').innerHTML = steps.map((s, idx) => {
+        const done = s.num < currentStep;
+        const active = s.num === currentStep;
+        const nCls = done ? 'done' : active ? 'active' : '';
+        const lCls = done ? 'done' : active ? 'active' : '';
+        const line = idx < steps.length - 1 ? `<div class="step-line ${done ? 'done' : ''}"></div>` : '';
+        return `<div class="step-item"><span class="step-num ${nCls}">${done ? '✓' : s.num}</span><span class="step-label ${lCls}">${s.label}</span></div>${line}`;
+      }).join('');
+    }
+
+    function renderRegionHighlight() {
+      const btnAnt = document.getElementById('btn-region-anterior');
+      const btnPost = document.getElementById('btn-region-posterior');
+      const pathAnt = document.getElementById('svg-path-anterior');
+      const pathPost = document.getElementById('svg-path-posterior');
+
+      if (state.regionId === 'anterior') {
+        btnAnt.className = 'region-card indigo-active';
+        btnPost.className = 'region-card teal-idle dimmed';
+        pathAnt.setAttribute('fill', '#c7d2fe');
+        pathAnt.setAttribute('stroke-width', '3.5');
+        pathPost.setAttribute('fill', '#f1f5f9');
+        pathPost.setAttribute('stroke-width', '1.8');
+      } else if (state.regionId === 'posterior') {
+        btnPost.className = 'region-card teal-active';
+        btnAnt.className = 'region-card indigo-idle dimmed';
+        pathPost.setAttribute('fill', '#99f6e4');
+        pathPost.setAttribute('stroke-width', '3.5');
+        pathAnt.setAttribute('fill', '#f1f5f9');
+        pathAnt.setAttribute('stroke-width', '1.8');
+      } else {
+        btnAnt.className = 'region-card indigo-idle';
+        btnPost.className = 'region-card teal-idle';
+        pathAnt.setAttribute('fill', '#e0e7ff');
+        pathAnt.setAttribute('stroke-width', '2.5');
+        pathPost.setAttribute('fill', '#ccfbf1');
+        pathPost.setAttribute('stroke-width', '2.5');
+      }
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('section-categories');
+      const { region } = getActiveContext();
+      if (!region) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      const isIndigo = region.theme === 'indigo';
+      const colsClass = region.categories.length >= 5 ? 'cols-3' : 'cols-4';
+      container.classList.remove('hidden');
+      container.innerHTML = `
+        <div class="card fade-in">
+          <div class="sec-head">
+            <div class="sec-title-wrap">
+              <span class="sec-num ${isIndigo ? 'indigo' : 'teal'}">2</span>
+              <h2 class="sec-title">${region.name}の大項目を選択</h2>
+            </div>
+            <span style="font-size:12px;color:var(--text-muted);">${region.anatomy}</span>
+          </div>
+          <div class="grid-cats ${colsClass}">
+            ${region.categories.map(cat => {
+              const isSelected = state.categoryId === cat.id;
+              const positiveCount = cat.subtypes.filter(s => state.confirmedSubtypes[s.id] === 'positive').length;
+              const selCls = isSelected ? (isIndigo ? 'sel-indigo' : 'sel-teal') : '';
+              const badge = positiveCount > 0
+                ? `<span class="tag tag-amber">疑い ${positiveCount}</span>`
+                : `<span class="tag ${isIndigo ? 'tag-indigo' : 'tag-teal'}">${cat.subtypes.length}項目</span>`;
+              return `
+                <button type="button" data-action="select-category" data-category-id="${cat.id}" class="cat-btn ${selCls}">
+                  <div class="item-head"><span class="item-title">${cat.name}</span>${badge}</div>
+                  <div class="item-sub">${cat.lesion}</div>
+                  <p class="item-body">${cat.summary}</p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSubtypes() {
+      const container = document.getElementById('section-subtypes');
+      const { region, category } = getActiveContext();
+      if (!region || !category) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      const isIndigo = region.theme === 'indigo';
+      container.classList.remove('hidden');
+      container.innerHTML = `
+        <div class="card fade-in">
+          <div class="sec-head">
+            <div class="sec-title-wrap">
+              <span class="sec-num ${isIndigo ? 'indigo' : 'teal'}">3</span>
+              <h2 class="sec-title">「${category.name}」の小項目を選択</h2>
+            </div>
+            <span style="font-size:12px;color:var(--text-muted);">クリックすると具体的な検査・確認項目が展開します</span>
+          </div>
+          <div class="grid-subs">
+            ${category.subtypes.map(sub => {
+              const isSelected = state.subtypeId === sub.id;
+              const status = state.confirmedSubtypes[sub.id];
+              const selCls = isSelected ? (isIndigo ? 'sel-indigo' : 'sel-teal') : '';
+              const statusTag = status === 'positive'
+                ? `<span class="tag tag-amber">否定できない</span>`
+                : status === 'negative'
+                  ? `<span class="tag tag-slate">否定できる</span>`
+                  : '';
+              return `
+                <button type="button" data-action="select-subtype" data-subtype-id="${sub.id}" class="sub-btn ${selCls}">
+                  <div class="item-head"><span class="item-title">${sub.name}</span>${statusTag}</div>
+                  <div class="item-sub">${sub.en}</div>
+                  <p class="item-body">${sub.overview}</p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAssessment() {
+      const container = document.getElementById('section-assessment');
+      const { region, category, subtype } = getActiveContext();
+      if (!region || !category || !subtype) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      const checked = state.checkedFindings[subtype.id] || [];
+      const hasChecked = checked.length > 0;
+      const status = state.confirmedSubtypes[subtype.id];
+
+      container.classList.remove('hidden');
+      container.innerHTML = `
+        <div class="card fade-in" style="border-width:2px;">
+          <div class="sec-head" style="padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:18px;">
+            <div>
+              <div class="sec-title-wrap">
+                <span class="sec-num">4</span>
+                <h2 class="sec-title">${subtype.name} の検査・確認項目</h2>
+              </div>
+              <p style="font-size:12px;color:var(--text-sub);margin:6px 0 0;">${subtype.overview}</p>
+            </div>
+            <div class="lesion-box">
+              <div class="lesion-label">主な責任病巣</div>
+              <div class="lesion-val">${subtype.lesion}</div>
+            </div>
+          </div>
+
+          <div class="assess-grid">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <h3 style="font-size:13px;font-weight:700;margin:0;">ベッドサイド確認チェックリスト（該当にチェック）</h3>
+                <span style="font-size:12px;font-weight:700;color:${hasChecked ? 'var(--amber-dark)' : 'var(--text-muted)'};">${checked.length} / ${subtype.bedsideChecks.length} 該当</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                ${subtype.bedsideChecks.map((item, idx) => {
+                  const isChecked = checked.includes(idx);
+                  return `
+                    <label class="check-card ${isChecked ? 'checked' : ''}">
+                      <input type="checkbox" data-action="toggle-finding" data-subtype-id="${subtype.id}" data-index="${idx}" ${isChecked ? 'checked' : ''}>
+                      <div>
+                        <div class="check-text">${item.text}</div>
+                        <div class="check-hint"><span>ℹ</span><span>${item.hint}</span></div>
+                      </div>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="info-box">
+                <h3>標準化検査バッテリー</h3>
+                <ul class="test-list">
+                  ${subtype.standardizedTests.map(t => `
+                    <li>
+                      <div class="test-name">${t.name}</div>
+                      <div class="test-detail">${t.detail}</div>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+              <div class="info-box rose">
+                <h3 style="color:var(--rose-dark);">⚠ 鑑別・除外ポイント</h3>
+                <p style="font-size:12px;color:#881337;margin:0;line-height:1.55;">${subtype.differentials}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="decision-bar">
+            <div style="font-size:12px;color:var(--text-sub);">
+              ${hasChecked ? '<strong style="color:var(--amber-dark);">該当所見がチェックされています。</strong> 否定できない場合は下のボタンから訓練立案へ進めます。' : '評価所見をもとに、この症状が「否定できない」か判定してください。'}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button type="button" data-action="mark-negative" data-subtype-id="${subtype.id}" class="btn-secondary ${status === 'negative' ? 'selected' : ''}">
+                否定できる（他の項目を見る）
+              </button>
+              <button type="button" data-action="mark-positive" data-subtype-id="${subtype.id}" class="btn-positive ${hasChecked || state.showTraining ? 'highlight' : ''}">
+                <span>↓ 否定できない → ${subtype.name}の訓練項目を見る</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTraining() {
+      const container = document.getElementById('section-training');
+      const { subtype } = getActiveContext();
+      if (!subtype || !state.showTraining) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      const selected = state.selectedTrainings[subtype.id] || [];
+      container.classList.remove('hidden');
+      container.innerHTML = `
+        <div class="training-wrap fade-in">
+          <div class="sec-head" style="margin-bottom:16px;">
+            <div>
+              <div class="sec-title-wrap">
+                <span class="sec-num amber">5</span>
+                <h2 class="sec-title">${subtype.name} の訓練項目（エビデンスベース）</h2>
+              </div>
+              <p style="font-size:12px;color:var(--text-sub);margin:4px 0 0;">実施予定・検討したい訓練を追加すると、右上の「訓練メモ」に自動集約されます。</p>
+            </div>
+            <button type="button" data-action="open-drawer" class="btn-secondary" style="padding:8px 12px;font-size:12px;">
+              訓練メモを確認 (${getPlanCount()})
+            </button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            ${subtype.trainings.map((tr, idx) => {
+              const isSelected = selected.includes(idx);
+              return `
+                <div class="training-card ${isSelected ? 'selected' : ''}">
+                  <div class="tr-top">
+                    <div>
+                      <div class="tr-tags">
+                        <span class="tag tag-indigo">${tr.type}</span>
+                        <span class="tag tag-emerald">${tr.evidence}</span>
+                      </div>
+                      <h3 class="tr-name">${tr.name}</h3>
+                    </div>
+                    <button type="button" data-action="toggle-training" data-subtype-id="${subtype.id}" data-index="${idx}" class="btn-add-tr ${isSelected ? 'added' : ''}">
+                      <span>${isSelected ? '✓ プランに追加済み' : '＋ 訓練プランに追加'}</span>
+                    </button>
+                  </div>
+                  <p class="tr-steps">${tr.steps}</p>
+                  <div class="tr-cite">
+                    <span><strong>根拠論文・ガイドライン：</strong>${tr.citation}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCatalog() {
+      document.querySelectorAll('[data-cat-filter]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-cat-filter') === state.catalogFilter);
+      });
+      const q = state.searchQuery.trim().toLowerCase();
+      const listEl = document.getElementById('catalog-list');
+      const regions = Object.values(CLINICAL_DATA).filter(r => state.catalogFilter === 'all' || r.id === state.catalogFilter);
+      const parts = [];
+      let total = 0;
+
+      regions.forEach(region => {
+        const isIndigo = region.theme === 'indigo';
+        region.categories.forEach(cat => {
+          const matchedSubs = cat.subtypes.filter(sub => {
+            if (!q) return true;
+            const hay = [
+              region.name, cat.name, cat.en, cat.lesion,
+              sub.name, sub.en, sub.lesion, sub.overview,
+              ...sub.standardizedTests.map(t => t.name + ' ' + t.detail),
+              ...sub.trainings.map(tr => tr.name + ' ' + tr.citation + ' ' + tr.steps)
+            ].join(' ').toLowerCase();
+            return hay.includes(q);
+          });
+          if (matchedSubs.length === 0) return;
+          total += matchedSubs.length;
+
+          parts.push(`
+            <div class="cat-group-card">
+              <div class="cat-group-head ${isIndigo ? 'indigo' : 'teal'}">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="tag ${isIndigo ? 'tag-indigo' : 'tag-teal'}">${region.name}</span>
+                  <strong style="font-size:15px;">${cat.name}</strong>
+                  <span style="font-size:12px;color:var(--text-muted);">(${cat.en})</span>
+                </div>
+                <span style="font-size:11px;color:var(--text-muted);">${cat.lesion}</span>
+              </div>
+              <div>
+                ${matchedSubs.map(sub => {
+                  const status = state.confirmedSubtypes[sub.id];
+                  return `
+                    <div class="cat-row">
+                      <div style="flex:1;min-width:220px;">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                          <strong style="font-size:14px;">${sub.name}</strong>
+                          ${status === 'positive' ? '<span class="tag tag-amber">疑いあり</span>' : ''}
+                        </div>
+                        <div style="font-size:12px;color:var(--text-sub);margin-bottom:6px;">${sub.overview}</div>
+                        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                          ${sub.standardizedTests.slice(0, 2).map(t => `<span class="tag tag-slate">検査：${t.name.split('（')[0]}</span>`).join('')}
+                          ${sub.trainings.slice(0, 2).map(tr => `<span class="tag tag-emerald">訓練：${tr.name.split('（')[0]}</span>`).join('')}
+                        </div>
+                      </div>
+                      <div style="display:flex;gap:8px;flex-shrink:0;">
+                        <button type="button" data-action="jump-subtype" data-region-id="${region.id}" data-category-id="${cat.id}" data-subtype-id="${sub.id}" data-open-training="false" class="btn-secondary" style="padding:7px 11px;font-size:12px;">検査を見る</button>
+                        <button type="button" data-action="jump-subtype" data-region-id="${region.id}" data-category-id="${cat.id}" data-subtype-id="${sub.id}" data-open-training="true" class="btn-dark" style="padding:7px 11px;font-size:12px;">訓練を見る</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `);
+        });
+      });
+
+      listEl.innerHTML = total === 0
+        ? `<div class="card" style="text-align:center;padding:36px 20px;color:var(--text-muted);"><div style="font-weight:700;color:var(--text);margin-bottom:4px;">一致する項目が見つかりませんでした</div><div style="font-size:12px;">別のキーワード（例：失行、無視、SPTA、プリズム、GMT）をお試しください。</div></div>`
+        : parts.join('');
+    }
+
+    function renderDrawer() {
+      document.getElementById('drawer-overlay').classList.toggle('hidden', !state.drawerOpen);
+      document.getElementById('plan-drawer').classList.toggle('open', state.drawerOpen);
+
+      const activeIds = new Set();
+      Object.keys(state.confirmedSubtypes).forEach(id => {
+        if (state.confirmedSubtypes[id] === 'positive') activeIds.add(id);
+      });
+      Object.keys(state.selectedTrainings).forEach(id => {
+        if ((state.selectedTrainings[id] || []).length > 0) activeIds.add(id);
+      });
+
+      const body = document.getElementById('drawer-body');
+      if (activeIds.size === 0) {
+        body.innerHTML = `
+          <div style="text-align:center;padding:40px 12px;color:var(--text-muted);">
+            <div style="font-weight:700;color:var(--text);margin-bottom:6px;">まだ記録された項目がありません</div>
+            <div style="font-size:12px;line-height:1.6;">各小項目で「否定できない」を選択したり、訓練項目を「プランに追加」すると、ここに自動でまとまります。</div>
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = Array.from(activeIds).map(id => {
+        const info = findSubtypeInfo(id);
+        if (!info) return '';
+        const { region, category, subtype } = info;
+        const findings = (state.checkedFindings[id] || []).map(i => subtype.bedsideChecks[i]?.text).filter(Boolean);
+        const trainings = (state.selectedTrainings[id] || []).map(i => subtype.trainings[i]).filter(Boolean);
+        return `
+          <div class="info-box" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <div style="font-size:10px;font-weight:700;color:${region.theme === 'indigo' ? 'var(--indigo)' : 'var(--teal)'};">${region.name} ＞ ${category.name}</div>
+                <div style="font-size:14px;font-weight:700;">${subtype.name}</div>
+              </div>
+              <button type="button" data-action="remove-plan-item" data-subtype-id="${id}" class="btn-pill-soft" style="padding:2px 7px;" title="削除">✕</button>
+            </div>
+            ${findings.length > 0 ? `<div><div style="font-size:11px;font-weight:700;color:var(--text-sub);margin-bottom:4px;">確認された所見</div><ul style="margin:0;padding-left:18px;font-size:12px;color:var(--text);">${findings.map(f => `<li>${f}</li>`).join('')}</ul></div>` : ''}
+            ${trainings.length > 0 ? `<div><div style="font-size:11px;font-weight:700;color:var(--teal-dark);margin-bottom:4px;">選択した訓練プラン</div><div style="display:flex;flex-direction:column;gap:6px;">${trainings.map(tr => `<div style="background:#fff;border:1px solid var(--teal-border);border-radius:8px;padding:7px 9px;font-size:12px;"><div style="font-weight:700;">${tr.name}</div><div style="font-size:10px;color:var(--text-muted);">${tr.evidence}｜${tr.citation}</div></div>`).join('')}</div></div>` : '<div style="font-size:11px;color:var(--text-muted);">※訓練項目は未選択です</div>'}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buildClipboardSummary() {
+      const activeIds = new Set();
+      Object.keys(state.confirmedSubtypes).forEach(id => {
+        if (state.confirmedSubtypes[id] === 'positive') activeIds.add(id);
+      });
+      Object.keys(state.selectedTrainings).forEach(id => {
+        if ((state.selectedTrainings[id] || []).length > 0) activeIds.add(id);
+      });
+      if (activeIds.size === 0) return '';
+
+      const lines = ['【高次脳機能評価・訓練立案メモ】'];
+      Array.from(activeIds).forEach((id, idx) => {
+        const info = findSubtypeInfo(id);
+        if (!info) return;
+        const { region, category, subtype } = info;
+        lines.push(`\n${idx + 1}. ${subtype.name}（${region.name}／${category.name}）`);
+        lines.push(`   ・主な責任病巣：${subtype.lesion}`);
+        const findings = (state.checkedFindings[id] || []).map(i => subtype.bedsideChecks[i]?.text).filter(Boolean);
+        if (findings.length > 0) {
+          lines.push('   ・確認所見：');
+          findings.forEach(f => lines.push(`     - ${f}`));
+        }
+        lines.push(`   ・推奨標準検査：${subtype.standardizedTests.map(t => t.name).join('、')}`);
+        const trainings = (state.selectedTrainings[id] || []).map(i => subtype.trainings[i]).filter(Boolean);
+        if (trainings.length > 0) {
+          lines.push('   ・訓練方針（選択済み）：');
+          trainings.forEach(tr => lines.push(`     - ${tr.name} [${tr.evidence}]（${tr.citation}）`));
+        }
+      });
+      return lines.join('\n');
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('カルテ・カンファレンス用テキストをコピーしました')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('カルテ・カンファレンス用テキストをコピーしました');
+      } catch (e) {
+        showToast('コピーに失敗しました');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function selectRegion(regionId) {
+      state.regionId = regionId;
+      state.categoryId = null;
+      state.subtypeId = null;
+      state.showTraining = false;
+      renderAll();
+      scrollToElement('section-categories');
+    }
+
+    function toggleInstallModal(open) {
+      document.getElementById('install-overlay').classList.toggle('hidden', !open);
+      document.getElementById('install-modal').classList.toggle('hidden', !open);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSavedPlan();
+      renderAll();
+
+      document.getElementById('tab-navigator').addEventListener('click', () => { state.viewMode = 'navigator'; renderAll(); });
+      document.getElementById('tab-catalog').addEventListener('click', () => { state.viewMode = 'catalog'; renderAll(); });
+      document.getElementById('btn-region-anterior').addEventListener('click', () => selectRegion('anterior'));
+      document.getElementById('btn-region-posterior').addEventListener('click', () => selectRegion('posterior'));
+      document.getElementById('svg-region-anterior').addEventListener('click', () => selectRegion('anterior'));
+      document.getElementById('svg-region-posterior').addEventListener('click', () => selectRegion('posterior'));
+
+      document.getElementById('btn-reset-flow').addEventListener('click', () => {
+        state.regionId = null; state.categoryId = null; state.subtypeId = null; state.showTraining = false;
+        renderAll();
+      });
+
+      document.getElementById('btn-demo-apraxia').addEventListener('click', () => {
+        state.viewMode = 'navigator';
+        state.regionId = 'posterior';
+        state.categoryId = 'apraxia';
+        state.subtypeId = 'apraxia-ideational';
+        state.showTraining = false;
+        renderAll();
+        scrollToElement('section-assessment');
+      });
+
+      document.getElementById('btn-install-app').addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const res = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (res && res.outcome === 'accepted') showToast('ホーム画面へインストールしました');
+        } else {
+          toggleInstallModal(true);
+        }
+      });
+      document.getElementById('btn-close-install').addEventListener('click', () => toggleInstallModal(false));
+      document.getElementById('install-overlay').addEventListener('click', () => toggleInstallModal(false));
+
+      document.getElementById('btn-open-drawer').addEventListener('click', () => { state.drawerOpen = true; renderDrawer(); });
+      document.getElementById('btn-close-drawer').addEventListener('click', () => { state.drawerOpen = false; renderDrawer(); });
+      document.getElementById('drawer-overlay').addEventListener('click', () => { state.drawerOpen = false; renderDrawer(); });
+
+      document.getElementById('btn-copy-summary').addEventListener('click', () => {
+        const text = buildClipboardSummary();
+        if (!text) { showToast('コピーする項目がありません'); return; }
+        copyTextToClipboard(text);
+      });
+
+      document.getElementById('btn-clear-plan').addEventListener('click', () => {
+        state.checkedFindings = {}; state.selectedTrainings = {}; state.confirmedSubtypes = {};
+        savePlan(); renderAll(); showToast('訓練立案メモをクリアしました');
+      });
+
+      document.getElementById('catalog-search').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value; renderCatalog();
+      });
+      document.querySelectorAll('[data-cat-filter]').forEach(btn => {
+        btn.addEventListener('click', () => { state.catalogFilter = btn.getAttribute('data-cat-filter'); renderCatalog(); });
+      });
+
+      document.body.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        if (action === 'select-category') {
+          state.categoryId = btn.getAttribute('data-category-id'); state.subtypeId = null; state.showTraining = false;
+          renderAll(); scrollToElement('section-subtypes');
+        } else if (action === 'select-subtype') {
+          state.subtypeId = btn.getAttribute('data-subtype-id');
+          state.showTraining = state.confirmedSubtypes[state.subtypeId] === 'positive';
+          renderAll(); scrollToElement('section-assessment');
+        } else if (action === 'mark-positive') {
+          const id = btn.getAttribute('data-subtype-id');
+          state.confirmedSubtypes[id] = 'positive'; state.showTraining = true;
+          savePlan(); renderAll(); scrollToElement('section-training');
+          showToast('訓練立案パネルを展開し、メモに記録しました');
+        } else if (action === 'mark-negative') {
+          const id = btn.getAttribute('data-subtype-id');
+          state.confirmedSubtypes[id] = 'negative'; state.showTraining = false;
+          savePlan(); renderAll(); scrollToElement('section-subtypes');
+          showToast('「否定できる」としてマークしました');
+        } else if (action === 'toggle-training') {
+          const id = btn.getAttribute('data-subtype-id');
+          const idx = Number(btn.getAttribute('data-index'));
+          const list = state.selectedTrainings[id] ? [...state.selectedTrainings[id]] : [];
+          const pos = list.indexOf(idx);
+          if (pos >= 0) { list.splice(pos, 1); showToast('訓練プランから外しました'); }
+          else { list.push(idx); state.confirmedSubtypes[id] = 'positive'; showToast('訓練立案メモに追加しました'); }
+          state.selectedTrainings[id] = list;
+          savePlan(); renderAll();
+        } else if (action === 'open-drawer') {
+          state.drawerOpen = true; renderDrawer();
+        } else if (action === 'remove-plan-item') {
+          const id = btn.getAttribute('data-subtype-id');
+          delete state.confirmedSubtypes[id]; delete state.selectedTrainings[id]; delete state.checkedFindings[id];
+          savePlan(); renderAll(); showToast('メモから削除しました');
+        } else if (action === 'jump-subtype') {
+          state.viewMode = 'navigator';
+          state.regionId = btn.getAttribute('data-region-id');
+          state.categoryId = btn.getAttribute('data-category-id');
+          state.subtypeId = btn.getAttribute('data-subtype-id');
+          state.showTraining = btn.getAttribute('data-open-training') === 'true';
+          renderAll(); scrollToElement(state.showTraining ? 'section-training' : 'section-assessment');
+        }
+      });
+
+      document.body.addEventListener('change', (e) => {
+        const input = e.target.closest('[data-action="toggle-finding"]');
+        if (!input) return;
+        const id = input.getAttribute('data-subtype-id');
+        const idx = Number(input.getAttribute('data-index'));
+        const list = state.checkedFindings[id] ? [...state.checkedFindings[id]] : [];
+        if (input.checked) { if (!list.includes(idx)) list.push(idx); }
+        else { const pos = list.indexOf(idx); if (pos >= 0) list.splice(pos, 1); }
+        state.checkedFindings[id] = list;
+        savePlan(); renderAll();
+      });
+    });
+  </script>
+</body>
+</html>
